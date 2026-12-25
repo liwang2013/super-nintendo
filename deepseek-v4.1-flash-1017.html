@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Procedural 3D Theme World — 非官方粉丝概念演示</title>
+<style>
+  :root{
+    --panel-bg: rgba(14, 18, 28, 0.86);
+    --panel-border: rgba(255,255,255,0.10);
+    --panel-radius: 14px;
+    --accent: #ffd54a;
+    --accent-2: #5bd6ff;
+    --text: #f0f3f8;
+    --muted: #9aa6b8;
+    --danger: #ff5c5c;
+    --ok: #67e08a;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background:#0b1020; color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #viewport{
+    position:fixed; inset:0; width:100%; height:100%;
+    touch-action: none;
+  }
+  canvas{ display:block; }
+
+  /* ---------- 顶部 HUD ---------- */
+  #hud{
+    position:fixed; top:14px; left:14px; z-index:20;
+    display:flex; flex-direction:column; gap:8px;
+    pointer-events:none;
+  }
+  .hud-card{
+    background: var(--panel-bg); backdrop-filter: blur(14px);
+    border:1px solid var(--panel-border); border-radius: 12px;
+    padding:10px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    pointer-events:auto;
+  }
+  .hud-row{ display:flex; align-items:center; gap:10px; font-size:14px; }
+  .coin-icon{
+    width:20px; height:20px; border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #fff6c8, #ffcf33 55%, #d99a00 100%);
+    box-shadow: inset 0 0 0 2px rgba(120,80,0,0.35), 0 0 10px rgba(255,207,51,0.45);
+    flex:0 0 auto;
+  }
+  #coinCount{ font-weight:800; font-size:20px; letter-spacing:0.5px; color:var(--accent); min-width:48px; }
+  .keys{ display:flex; gap:8px; align-items:center; }
+  .key{
+    width:22px; height:22px; border-radius:6px;
+    border:2px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.06);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:rgba(255,255,255,0.28);
+    transition: all 0.25s ease;
+  }
+  .key.earned{
+    border-color: var(--accent);
+    background: linear-gradient(145deg, #ffe27a, #d99a00);
+    color:#1a1200; font-weight:900;
+    box-shadow: 0 0 16px rgba(255,207,51,0.65);
+  }
+  .key svg{ width:14px; height:14px; display:block; }
+  #challengeText{ font-size:12px; color:var(--muted); }
+
+  /* ---------- 右侧控制面板 ---------- */
+  #panel{
+    position:fixed; top:14px; right:14px; bottom:14px; width: 340px;
+    z-index:30;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--panel-radius);
+    box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    transition: transform 0.3s cubic-bezier(.2,.8,.2,1), opacity 0.25s ease;
+  }
+  #panel.collapsed{
+    transform: translateX(calc(100% - 46px));
+  }
+  #panelHeader{
+    display:flex; align-items:center; gap:10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--panel-border);
+    flex:0 0 auto;
+  }
+  #panelHeader .dot{
+    width:10px; height:10px; border-radius:50%;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent);
+  }
+  #panelHeader h1{
+    font-size: 13px; margin:0; font-weight: 700; letter-spacing: 0.2px;
+    flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #panelToggle{
+    width:28px; height:28px; border-radius:8px;
+    border:1px solid var(--panel-border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex:0 0 auto;
+  }
+  #panelToggle:hover{ background: rgba(255,255,255,0.12); }
+
+  #panelScroll{
+    overflow-y:auto; overflow-x:hidden;
+    padding: 10px 14px 18px;
+    flex:1 1 auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.18) transparent;
+  }
+  #panelScroll::-webkit-scrollbar{ width:6px; }
+  #panelScroll::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.18); border-radius:3px; }
+
+  .section{ margin-top: 14px; }
+  .section:first-child{ margin-top: 4px; }
+  .section-title{
+    font-size: 11px; font-weight: 800; letter-spacing: 1.1px;
+    text-transform: uppercase; color: var(--accent-2);
+    margin-bottom: 8px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .section-title::after{
+    content:""; flex:1; height:1px; background: rgba(91,214,255,0.18);
+  }
+  .control{ margin-bottom: 10px; }
+  .control label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size: 12px; color: #cfd7e4; margin-bottom: 4px;
+  }
+  .control label .val{
+    font-variant-numeric: tabular-nums;
+    color: var(--accent); font-weight: 700; font-size: 11px;
+  }
+  input[type="range"]{
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 4px;
+    background: rgba(255,255,255,0.14);
+    outline: none; margin: 0;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #1a1e2e;
+    box-shadow: 0 0 10px rgba(255,213,74,0.45);
+    cursor: grab;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #1a1e2e;
+    cursor: grab;
+  }
+  select{
+    width: 100%; padding: 7px 9px;
+    background: rgba(255,255,255,0.07);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    font-size: 12px; outline: none;
+    cursor: pointer;
+  }
+  select option{ background: #1a1f2e; color: #f0f3f8; }
+
+  .btn-row{ display:flex; gap:8px; margin-top: 12px; }
+  .btn{
+    flex:1; padding: 9px 10px; border-radius: 9px;
+    border: 1px solid var(--panel-border);
+    background: rgba(255,255,255,0.07);
+    color: var(--text); font-size: 12px; font-weight: 700;
+    cursor:pointer; transition: all 0.15s ease;
+    text-align:center;
+  }
+  .btn:hover{ background: rgba(255,255,255,0.14); }
+  .btn.primary{
+    background: linear-gradient(145deg, #ffe27a, #e0a800);
+    color: #1a1200; border-color: rgba(255,255,255,0.25);
+    box-shadow: 0 4px 18px rgba(255,213,74,0.25);
+  }
+  .btn.primary:hover{ filter: brightness(1.06); }
+
+  .seed-row{
+    display:flex; gap:8px; align-items:center;
+  }
+  .seed-row input[type="text"]{
+    flex:1; min-width:0;
+    padding: 7px 9px;
+    background: rgba(255,255,255,0.07);
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    color: var(--text); font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline:none;
+  }
+  .seed-row .btn{ flex:0 0 auto; padding: 7px 12px; }
+
+  /* ---------- 移动端触摸按钮 ---------- */
+  #touchControls{
+    position:fixed; left:14px; bottom:14px; z-index:25;
+    display:none;
+    gap:10px;
+    align-items:flex-end;
+  }
+  #touchControls .dpad{
+    display:grid;
+    grid-template-columns: repeat(3, 50px);
+    grid-template-rows: repeat(3, 50px);
+    gap:4px;
+  }
+  .tbtn{
+    background: rgba(14,18,28,0.78);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    color: #fff; font-size: 16px; font-weight: 800;
+    display:flex; align-items:center; justify-content:center;
+    user-select:none; -webkit-user-select:none;
+    touch-action: none;
+    backdrop-filter: blur(8px);
+  }
+  .tbtn:active{ background: rgba(255,213,74,0.32); }
+  .tbtn.jump{
+    width: 68px; height: 68px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,226,122,0.95), rgba(224,168,0,0.92));
+    color:#1a1200; font-size: 13px; letter-spacing: 0.5px;
+  }
+  @media (max-width: 860px){
+    #panel{ width: 300px; }
+  }
+  @media (max-width: 720px){
+    #panel{
+      top:auto; bottom:10px; right:10px; left:10px; width:auto;
+      max-height: 42vh;
+    }
+    #panel.collapsed{ transform: translateY(calc(100% - 46px)); }
+    #touchControls{ display:flex; }
+    #hud{ top:10px; left:10px; }
+  }
+
+  /* ---------- 加载 / 提示 ---------- */
+  #toast{
+    position:fixed; left:50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: rgba(14,18,28,0.92);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
+    z-index: 50;
+    opacity: 0; pointer-events:none;
+    transition: all 0.3s ease;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    white-space: nowrap;
+    max-width: 90vw; overflow:hidden; text-overflow:ellipsis;
+  }
+  #toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  .badge-unofficial{
+    position:fixed; bottom:10px; left:50%; transform:translateX(-50%);
+    z-index:15;
+    font-size:10px; color: rgba(255,255,255,0.35);
+    letter-spacing: 0.4px; text-align:center;
+    pointer-events:none;
+    white-space: nowrap;
+  }
+  @media (max-width: 720px){ .badge-unofficial{ display:none; } }
+</style>
+</head>
+<body>
+
+<div id="viewport"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-card">
+    <div class="hud-row">
+      <div class="coin-icon"></div>
+      <span id="coinCount">0</span>
+      <span style="color:var(--muted); font-size:12px;">金币</span>
+    </div>
+    <div class="hud-row" style="margin-top:8px;">
+      <div class="keys">
+        <div class="key" id="key0">?</div>
+        <div class="key" id="key1">?</div>
+        <div class="key" id="key2">?</div>
+      </div>
+      <span id="challengeText">撞击金色方块获得钥匙</span>
+    </div>
+  </div>
+</div>
+
+<!-- 右侧面板 -->
+<aside id="panel">
+  <div id="panelHeader">
+    <div class="dot"></div>
+    <h1>Procedural 3D Theme World</h1>
+    <button id="panelToggle" title="折叠/展开">⟨</button>
+  </div>
+  <div id="panelScroll">
+
+    <div class="section">
+      <div class="section-title">地形</div>
+      <div class="control">
+        <label>地图大小 <span class="val" id="v_mapSize">72</span></label>
+        <input type="range" id="mapSize" min="56" max="96" step="4" value="72">
+      </div>
+      <div class="control">
+        <label>层级数量 <span class="val" id="v_levels">3</span></label>
+        <input type="range" id="levels" min="2" max="5" step="1" value="3">
+      </div>
+      <div class="control">
+        <label>高度差 <span class="val" id="v_heightScale">1.00</span></label>
+        <input type="range" id="heightScale" min="0.5" max="1.8" step="0.05" value="1.0">
+      </div>
+      <div class="control">
+        <label>山丘圆润度 <span class="val" id="v_hillRound">0.55</span></label>
+        <input type="range" id="hillRound" min="0.15" max="1" step="0.05" value="0.55">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">关卡设计</div>
+      <div class="control">
+        <label>方块密度 <span class="val" id="v_blockDensity">0.55</span></label>
+        <input type="range" id="blockDensity" min="0.15" max="1" step="0.05" value="0.55">
+      </div>
+      <div class="control">
+        <label>金币数量 <span class="val" id="v_coinCount">80</span></label>
+        <input type="range" id="coinCount" min="30" max="160" step="10" value="80">
+      </div>
+      <div class="control">
+        <label>移动平台数 <span class="val" id="v_movingPlatforms">4</span></label>
+        <input type="range" id="movingPlatforms" min="0" max="8" step="1" value="4">
+      </div>
+      <div class="control">
+        <label>机制速度 <span class="val" id="v_mechSpeed">1.00</span></label>
+        <input type="range" id="mechSpeed" min="0.3" max="2" step="0.05" value="1.0">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">区域</div>
+      <div class="control">
+        <label>王国 / 丛林比例 <span class="val" id="v_zoneRatio">0.50</span></label>
+        <input type="range" id="zoneRatio" min="0.25" max="0.75" step="0.05" value="0.5">
+      </div>
+      <div class="control">
+        <label>水域 / 绿植比 <span class="val" id="v_waterRatio">0.40</span></label>
+        <input type="range" id="waterRatio" min="0.1" max="0.8" step="0.05" value="0.4">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">主题</div>
+      <div class="control">
+        <label>世界主题</label>
+        <select id="theme">
+          <option value="sunny">阳光王国</option>
+          <option value="lava">熔岩堡垒</option>
+          <option value="jungle">丛林日落</option>
+          <option value="retro">复古像素</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">光照</div>
+      <div class="control">
+        <label>时间 <span class="val" id="v_timeOfDay">0.50</span></label>
+        <input type="range" id="timeOfDay" min="0" max="1" step="0.01" value="0.5">
+      </div>
+      <div class="control">
+        <label>曝光 <span class="val" id="v_exposure">1.05</span></label>
+        <input type="range" id="exposure" min="0.6" max="1.6" step="0.05" value="1.05">
+      </div>
+      <div class="control">
+        <label>环境补光 <span class="val" id="v_ambientFill">0.55</span></label>
+        <input type="range" id="ambientFill" min="0.15" max="1.2" step="0.05" value="0.55">
+      </div>
+      <div class="control">
+        <label>太阳强度 <span class="val" id="v_sunPower">1.35</span></label>
+        <input type="range" id="sunPower" min="0.4" max="2.2" step="0.05" value="1.35">
+      </div>
+      <div class="control">
+        <label>太阳高度 <span class="val" id="v_sunHeight">0.65</span></label>
+        <input type="range" id="sunHeight" min="0.15" max="1" step="0.05" value="0.65">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">相机</div>
+      <div class="control">
+        <label>视角预设</label>
+        <select id="cameraMode">
+          <option value="orbit">环绕</option>
+          <option value="overhead">俯视</option>
+          <option value="side">2.5D 侧视</option>
+          <option value="third">第三人称跟随</option>
+          <option value="minecart">矿车视角</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">种子</div>
+      <div class="seed-row">
+        <input type="text" id="seedInput" value="snes-2025" spellcheck="false">
+        <button class="btn" id="randomSeed">随机</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="regenerate">重新生成世界</button>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; font-size:10px; color:var(--muted); line-height:1.5;">
+      非官方粉丝概念演示。所有几何体、材质与动画均由代码生成，不包含任何官方模型、贴图、音乐或角色形象。操作：WASD / 方向键移动，空格跳跃；移动端使用屏幕按钮。
+    </div>
+  </div>
+</aside>
+
+<!-- 触摸控制 -->
+<div id="touchControls">
+  <div class="dpad">
+    <div></div><div class="tbtn" data-key="KeyW">▲</div><div></div>
+    <div class="tbtn" data-key="KeyA">◀</div><div></div><div class="tbtn" data-key="KeyD">▶</div>
+    <div></div><div class="tbtn" data-key="KeyS">▼</div><div></div>
+  </div>
+  <div class="tbtn jump" data-key="Space">跳</div>
+</div>
+
+<div id="toast"></div>
+<div class="badge-unofficial">非官方粉丝概念演示 · Procedural 3D Theme World · 无官方资产</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   0. 工具函数
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+
+// 可复现的种子随机数 (Mulberry32)
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/* ============================================================
+   1. 全局状态与配置
+   ============================================================ */
+const CFG = {
+  mapSize: 72,
+  levels: 3,
+  heightScale: 1.0,
+  hillRound: 0.55,
+  blockDensity: 0.55,
+  coinCount: 80,
+  movingPlatforms: 4,
+  mechSpeed: 1.0,
+  zoneRatio: 0.5,
+  waterRatio: 0.4,
+  theme: 'sunny',
+  timeOfDay: 0.5,
+  exposure: 1.05,
+  ambientFill: 0.55,
+  sunPower: 1.35,
+  sunHeight: 0.65,
+  cameraMode: 'orbit',
+  seed: 'snes-2025',
+};
+
+let rng = mulberry32(hashString(CFG.seed));
+const state = {
+  coins: 0,
+  keys: [false, false, false],
+  gateOpen: false,
+  challengeBlocks: [],
+  gate: null,
+  fireworks: [],
+  gameWon: false,
+  playerOnGround: true,
+  playerVelY: 0,
+  playerPos: new THREE.Vector3(0, 5, 0),
+  playerYaw: 0,
+  keysPressed: {},
+  movePlatforms: [],
+  coinInstances: null,
+  blockInstances: null,
+  terrainMesh: null,
+  allCoins: [],
+  allBlocks: [],
+  originalBlockPositions: [],
+  cameraModeLocked: false,
+};
+
+/* ============================================================
+   2. 基础 Three.js 设置
+   ============================================================ */
+const viewport = $('viewport');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 90, 220);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 600);
+camera.position.set(42, 32, 52);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = CFG.exposure;
+viewport.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 6, 0);
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 8;
+controls.maxDistance = 160;
+controls.autoRotate = false;
+controls.enablePan = true;
+
+/* ============================================================
+   3. 光照
+   ============================================================ */
+const sunLight = new THREE.DirectionalLight(0xffffff, CFG.sunPower);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 1;
+sunLight.shadow.camera.far = 220;
+sunLight.shadow.camera.left = -90;
+sunLight.shadow.camera.right = 90;
+sunLight.shadow.camera.top = 90;
+sunLight.shadow.camera.bottom = -90;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+scene.add(sunLight.target);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, CFG.ambientFill);
+scene.add(ambientLight);
+
+const hemiLight = new THREE.HemisphereLight(0xbfe8ff, 0x4a6a3a, 0.35 * CFG.ambientFill);
+scene.add(hemiLight);
+
+function applyLighting() {
+  const t = CFG.timeOfDay;
+  // 太阳角度：t=0 低角度（黄昏/黎明），t=0.5 高角度（正午），t=1 低角度
+  const elevation = lerp(0.12, 1.1, Math.sin(t * Math.PI)) * CFG.sunHeight * 1.4;
+  const azimuth = lerp(-1.2, 1.2, t);
+  const sunDist = 120;
+  const sx = Math.cos(azimuth) * Math.cos(elevation) * sunDist;
+  const sy = Math.max(8, Math.sin(elevation) * sunDist);
+  const sz = Math.sin(azimuth) * Math.cos(elevation) * sunDist;
+  sunLight.position.set(sx, sy, sz);
+  sunLight.target.position.set(0, 0, 0);
+  sunLight.intensity = CFG.sunPower * lerp(0.55, 1.2, Math.sin(t * Math.PI));
+  sunLight.color.setHex(t < 0.25 || t > 0.75 ? 0xffb45e : 0xfff6e0);
+
+  ambientLight.intensity = CFG.ambientFill;
+  hemiLight.intensity = 0.35 * CFG.ambientFill;
+
+  // 主题相关的天空/雾色
+  const themeColors = {
+    sunny: { sky: 0x87ceeb, fog: 0x87ceeb, amb: 0xffffff },
+    lava: { sky: 0x2a0e0e, fog: 0x3a1212, amb: 0xffb0a0 },
+    jungle: { sky: 0x3a5a3a, fog: 0x4a6a4a, amb: 0xcfe8b0 },
+    retro: { sky: 0x6a8cff, fog: 0x6a8cff, amb: 0xffffff },
+  };
+  const tc = themeColors[CFG.theme] || themeColors.sunny;
+  const nightMix = t < 0.2 || t > 0.8 ? 0.35 : 0;
+  const sky = new THREE.Color(tc.sky).lerp(new THREE.Color(0x0a0e1a), nightMix);
+  scene.background = sky;
+  scene.fog.color = sky;
+  ambientLight.color.setHex(tc.amb);
+  renderer.toneMappingExposure = CFG.exposure;
+}
+
+/* ============================================================
+   4. 主题调色板
+   ============================================================ */
+const THEME_PALETTES = {
+  sunny: {
+    grass: 0x5dbb46, grass2: 0x3f9e35, dirt: 0x9a6b3f, rock: 0x8a8a92,
+    water: 0x3fa9e0, castle: 0xff6b7a, castleRoof: 0xffd93d,
+    fortress: 0x4a3a4a, fortressGlow: 0xff3b3b,
+    temple: 0xe8c04a, templeRoof: 0xc49a2a,
+    block: 0xffb52e, blockUsed: 0x9a7040,
+    trunk: 0x7a5230, leaf: 0x2e9e4a, leaf2: 0x1f7a3a,
+    skyTop: 0x5ba8e8,
+  },
+  lava: {
+    grass: 0x6a4a3a, grass2: 0x4a3228, dirt: 0x5a3a2a, rock: 0x5a4a4a,
+    water: 0xff5a1a, castle: 0xaa4a5a, castleRoof: 0xffaa3a,
+    fortress: 0x2a1a1a, fortressGlow: 0xff2a2a,
+    temple: 0xaa6a2a, templeRoof: 0x8a4a1a,
+    block: 0xff8a2e, blockUsed: 0x6a4a2a,
+    trunk: 0x4a2a1a, leaf: 0x8a3a2a, leaf2: 0x6a2a1a,
+    skyTop: 0x3a1212,
+  },
+  jungle: {
+    grass: 0x3a8a3a, grass2: 0x2a6a2a, dirt: 0x6a4a2a, rock: 0x5a5a4a,
+    water: 0x2a9a8a, castle: 0xff8a6a, castleRoof: 0xffd05a,
+    fortress: 0x3a2a3a, fortressGlow: 0xff4a4a,
+    temple: 0xf0b84a, templeRoof: 0xc49a2a,
+    block: 0xffc04a, blockUsed: 0x8a6a3a,
+    trunk: 0x5a3a1a, leaf: 0x1a8a3a, leaf2: 0x0f6a2a,
+    skyTop: 0x4a6a4a,
+  },
+  retro: {
+    grass: 0x00c853, grass2: 0x009624, dirt: 0xb26a00, rock: 0x757575,
+    water: 0x0091ea, castle: 0xff4081, castleRoof: 0xffea00,
+    fortress: 0x424242, fortressGlow: 0xff1744,
+    temple: 0xffab00, templeRoof: 0xff6d00,
+    block: 0xffd600, blockUsed: 0x8d6e63,
+    trunk: 0x795548, leaf: 0x00c853, leaf2: 0x009624,
+    skyTop: 0x448aff,
+  },
+};
+let palette = THEME_PALETTES[CFG.theme];
+
+/* ============================================================
+   5. 程序化地形（碗状、多层）
+   ============================================================ */
+function terrainHeight(x, z) {
+  const S = CFG.mapSize;
+  const half = S / 2;
+  const r = Math.sqrt(x * x + z * z) / half; // 0 中心，1 边缘
+  const bowl = smoothstep(0.42, 1.0, r) * 6.2 * CFG.heightScale;
+  // 环状山丘
+  const hillPhase = Math.atan2(z, x) * 3.0 + r * 5.0;
+  const hill = (Math.sin(hillPhase) * 0.5 + 0.5) * 2.6 * CFG.hillRound * CFG.heightScale;
+  // 多层台阶
+  const levelCount = Math.max(1, CFG.levels);
+  let tier = 0;
+  for (let i = 1; i <= levelCount; i++) {
+    tier += smoothstep(0.18 * i, 0.18 * i + 0.08, r) * 0.85 * CFG.heightScale;
+  }
+  // 中心略微凹陷
+  const centerDip = -0.8 * smoothstep(0.0, 0.3, r) * CFG.heightScale;
+  return 0.4 + bowl + hill * 0.45 + tier + centerDip;
+}
+
+function getTerrainY(x, z) {
+  return terrainHeight(x, z);
+}
+
+/* ============================================================
+   6. 世界生成
+   ============================================================ */
+const worldGroup = new THREE.Group();
+scene.add(worldGroup);
+
+let coinMeshes = [];
+let blockMeshes = [];
+let platformMeshes = [];
+let animatedObjects = [];
+let vegetationInstances = [];
+let waterMeshes = [];
+let raceKarts = [];
+let mineCarts = [];
+let trackCurve = null;
+let playerMesh = null;
+let playerGroup = null;
+
+function clearWorld() {
+  while (worldGroup.children.length) {
+    const c = worldGroup.children.pop();
+    c.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose());
+        else o.material.dispose();
+      }
+    });
+  }
+  coinMeshes = []; blockMeshes = []; platformMeshes = [];
+  animatedObjects = []; vegetationInstances = []; waterMeshes = [];
+  raceKarts = []; mineCarts = [];
+  state.challengeBlocks = []; state.gate = null; state.fireworks = [];
+  state.allCoins = []; state.allBlocks = []; state.originalBlockPositions = [];
+  state.movePlatforms = [];
+  state.keys = [false, false, false];
+  state.gateOpen = false;
+  state.gameWon = false;
+  updateHUD();
+}
+
+function buildTerrain() {
+  const S = CFG.mapSize;
+  const seg = 64;
+  const geo = new THREE.PlaneGeometry(S, S, seg, seg);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    pos.setY(i, terrainHeight(x, z));
+  }
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: palette.grass,
+    roughness: 0.88,
+    metalness: 0.02,
+    flatShading: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  worldGroup.add(mesh);
+  state.terrainMesh = mesh;
+
+  // 中心广场
+  const plaza = new THREE.Mesh(
+    new THREE.CircleGeometry(S * 0.14, 32),
+    new THREE.MeshStandardMaterial({ color: palette.grass2, roughness: 0.9 })
+  );
+  plaza.rotation.x = -Math.PI / 2;
+  plaza.position.y = getTerrainY(0, 0) + 0.02;
+  plaza.receiveShadow = true;
+  worldGroup.add(plaza);
+}
+
+function buildCastle() {
+  const S = CFG.mapSize;
+  const group = new THREE.Group();
+  const baseY = getTerrainY(-S * 0.28, -S * 0.2);
+  group.position.set(-S * 0.28, baseY, -S * 0.2);
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color: palette.castle, roughness: 0.7 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: palette.castleRoof, roughness: 0.6 });
+
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 5.5, 12), bodyMat);
+  body.position.y = 2.75; body.castShadow = true; body.receiveShadow = true;
+  group.add(body);
+
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 3.2, 12), roofMat);
+  roof.position.y = 7.0; roof.castShadow = true;
+  group.add(roof);
+
+  // 侧塔
+  [-1, 1].forEach((side) => {
+    const tw = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.7, 4.0, 8), bodyMat);
+    tw.position.set(side * 3.4, 2.0, 0.4); tw.castShadow = true;
+    group.add(tw);
+    const tr = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.2, 8), roofMat);
+    tr.position.set(side * 3.4, 5.1, 0.4); tr.castShadow = true;
+    group.add(tr);
+  });
+
+  // 门
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(1.4, 2.4, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.8 })
+  );
+  door.position.set(0, 1.2, 3.55);
+  group.add(door);
+
+  group.userData.landmark = 'castle';
+  worldGroup.add(group);
+}
+
+function buildFortress() {
+  const S = CFG.mapSize;
+  const group = new THREE.Group();
+  const baseY = getTerrainY(S * 0.30, -S * 0.18);
+  group.position.set(S * 0.30, baseY, -S * 0.18);
+
+  const darkMat = new THREE.MeshStandardMaterial({ color: palette.fortress, roughness: 0.9, metalness: 0.15 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: palette.fortressGlow,
+    emissive: palette.fortressGlow,
+    emissiveIntensity: 1.6,
+    roughness: 0.4,
+  });
+
+  const main = new THREE.Mesh(new THREE.BoxGeometry(5.5, 6.5, 5.5), darkMat);
+  main.position.y = 3.25; main.castShadow = true; main.receiveShadow = true;
+  group.add(main);
+
+  // 尖刺
+  for (let i = 0; i < 6; i++) {
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.8, 4), darkMat);
+    const angle = (i / 6) * Math.PI * 2;
+    spike.position.set(Math.cos(angle) * 3.0, 7.2, Math.sin(angle) * 3.0);
+    spike.rotation.z = Math.cos(angle) * 0.35;
+    spike.rotation.x = Math.sin(angle) * 0.35;
+    spike.castShadow = true;
+    group.add(spike);
+  }
+
+  // 红色发光窗
+  for (let i = 0; i < 4; i++) {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.12), glowMat);
+    win.position.set(-1.5 + i * 1.0, 4.2, 2.8);
+    group.add(win);
+  }
+
+  // 大门
+  const gate = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 3.4, 0.35),
+    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.85, metalness: 0.2 })
+  );
+  gate.position.set(0, 1.7, 2.85);
+  gate.castShadow = true;
+  group.add(gate);
+  state.gate = gate;
+
+  group.userData.landmark = 'fortress';
+  worldGroup.add(group);
+}
+
+function buildGreenPeak() {
+  const S = CFG.mapSize;
+  const group = new THREE.Group();
+  const baseY = getTerrainY(0, -S * 0.36);
+  group.position.set(0, baseY, -S * 0.36);
+
+  const peakMat = new THREE.MeshStandardMaterial({ color: palette.leaf2, roughness: 0.85 });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(7.5, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), peakMat);
+  dome.position.y = 3.5; dome.castShadow = true;
+  group.add(dome);
+
+  const capMat = new THREE.MeshStandardMaterial({ color: palette.leaf, roughness: 0.8 });
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(5.8, 6.0, 14), capMat);
+  cap.position.y = 10.0; cap.castShadow = true;
+  group.add(cap);
+
+  group.userData.landmark = 'greenPeak';
+  worldGroup.add(group);
+}
+
+function buildJungleZone() {
+  const S = CFG.mapSize;
+  const zoneX = S * 0.32;
+  const zoneZ = S * 0.30;
+  const group = new THREE.Group();
+  group.position.set(zoneX, getTerrainY(zoneX, zoneZ), zoneZ);
+
+  const templeMat = new THREE.MeshStandardMaterial({ color: palette.temple, roughness: 0.65, metalness: 0.25 });
+  const templeRoofMat = new THREE.MeshStandardMaterial({ color: palette.templeRoof, roughness: 0.55, metalness: 0.2 });
+
+  // 黄金神庙
+  const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.0, 4.2), templeMat);
+  base.position.y = 1.5; base.castShadow = true; base.receiveShadow = true;
+  group.add(base);
+
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.4, 4), templeRoofMat);
+  roof.position.y = 4.2; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+  group.add(roof);
+
+  // 台阶
+  for (let i = 0; i < 3; i++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(4.6 - i * 0.5, 0.3, 0.7), templeMat);
+    step.position.set(0, 0.15 + i * 0.3, 2.3 - i * 0.35);
+    step.receiveShadow = true;
+    group.add(step);
+  }
+
+  group.userData.landmark = 'goldenTemple';
+  worldGroup.add(group);
+
+  // 热带树木（实例化）
+  const trunkGeo = new THREE.CylinderGeometry(0.25, 0.4, 3.2, 6);
+  const leafGeo = new THREE.ConeGeometry(1.8, 2.8, 7);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: palette.trunk, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: palette.leaf, roughness: 0.85 });
+
+  const treeCount = 22;
+  const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
+  const leafInst = new THREE.InstancedMesh(leafGeo, leafMat, treeCount);
+  trunkInst.castShadow = true; leafInst.castShadow = true;
+
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < treeCount; i++) {
+    const angle = rng() * Math.PI * 2;
+    const dist = 4 + rng() * 9;
+    const tx = zoneX + Math.cos(angle) * dist;
+    const tz = zoneZ + Math.sin(angle) * dist;
+    const ty = getTerrainY(tx, tz);
+    dummy.position.set(tx, ty + 1.6, tz);
+    dummy.rotation.y = rng() * Math.PI * 2;
+    dummy.scale.setScalar(0.8 + rng() * 0.6);
+    dummy.updateMatrix();
+    trunkInst.setMatrixAt(i, dummy.matrix);
+    dummy.position.y = ty + 4.0;
+    dummy.scale.setScalar(0.7 + rng() * 0.5);
+    dummy.updateMatrix();
+    leafInst.setMatrixAt(i, dummy.matrix);
+  }
+  trunkInst.instanceMatrix.needsUpdate = true;
+  leafInst.instanceMatrix.needsUpdate = true;
+  worldGroup.add(trunkInst, leafInst);
+  vegetationInstances.push(trunkInst, leafInst);
+}
+
+function buildWater() {
+  const S = CFG.mapSize;
+  const count = Math.max(0, Math.floor(CFG.waterRatio * 6));
+  const waterMat = new THREE.MeshStandardMaterial({
+    color: palette.water, roughness: 0.25, metalness: 0.1,
+    transparent: true, opacity: 0.82,
+  });
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + 0.5;
+    const dist = S * (0.18 + rng() * 0.16);
+    const wx = Math.cos(angle) * dist;
+    const wz = Math.sin(angle) * dist;
+    const wy = getTerrainY(wx, wz) - 0.35;
+    const radius = 2.5 + rng() * 3.5;
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(radius, 20), waterMat);
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(wx, wy, wz);
+    pond.receiveShadow = true;
+    worldGroup.add(pond);
+    waterMeshes.push(pond);
+  }
+}
+
+function buildCoins() {
+  const S = CFG.mapSize;
+  const count = CFG.coinCount;
+  const geo = new THREE.CylinderGeometry(0.35, 0.35, 0.12, 14);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xffd54a,
+    emissive: 0xffb300,
+    emissiveIntensity: 0.55,
+    roughness: 0.35,
+    metalness: 0.7,
+  });
+  const inst = new THREE.InstancedMesh(geo, mat, count);
+  inst.castShadow = true;
+  const dummy = new THREE.Object3D();
+  const coins = [];
+  for (let i = 0; i < count; i++) {
+    const angle = rng() * Math.PI * 2;
+    const dist = S * (0.08 + rng() * 0.36);
+    const x = Math.cos(angle) * dist;
+    const z = Math.sin(angle) * dist;
+    const y = getTerrainY(x, z) + 1.4 + rng() * 2.2;
+    dummy.position.set(x, y, z);
+    dummy.rotation.y = rng() * Math.PI * 2;
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+    coins.push({ x, y, z, collected: false, mesh: inst, index: i });
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  worldGroup.add(inst);
+  state.allCoins = coins;
+  state.coinInstances = inst;
+}
+
+function buildBlocks() {
+  const S = CFG.mapSize;
+  const count = Math.max(6, Math.floor(CFG.blockDensity * 28));
+  const geo = new THREE.BoxGeometry(1.1, 1.1, 1.1);
+  const mat = new THREE.MeshStandardMaterial({ color: palette.block, roughness: 0.55, metalness: 0.15 });
+  const inst = new THREE.InstancedMesh(geo, mat, count);
+  inst.castShadow = true; inst.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  const blocks = [];
+  const positions = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + rng() * 0.5;
+    const dist = S * (0.10 + rng() * 0.28);
+    let x = Math.cos(angle) * dist;
+    let z = Math.sin(angle) * dist;
+    // 避免与城堡/堡垒重叠
+    if (x < -S * 0.2 && z < -S * 0.1) { x += S * 0.18; z += S * 0.1; }
+    if (x > S * 0.2 && z < -S * 0.1) { x -= S * 0.18; z += S * 0.1; }
+    const y = getTerrainY(x, z) + 1.6 + rng() * 1.8;
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(0, rng() * Math.PI * 2, 0);
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+    blocks.push({ x, y, z, hit: false, mesh: inst, index: i });
+    positions.push({ x, y, z });
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  worldGroup.add(inst);
+  state.allBlocks = blocks;
+  state.originalBlockPositions = positions;
+  state.blockInstances = inst;
+}
+
+function buildMovingPlatforms() {
+  const S = CFG.mapSize;
+  const count = CFG.movingPlatforms;
+  for (let i = 0; i < count; i++) {
+    const angle = (i / Math.max(1, count)) * Math.PI * 2;
+    const dist = S * (0.22 + (i % 3) * 0.08);
+    const baseX = Math.cos(angle) * dist;
+    const baseZ = Math.sin(angle) * dist;
+    const baseY = getTerrainY(baseX, baseZ) + 2.2 + (i % 2) * 1.8;
+    const geo = new THREE.BoxGeometry(2.4, 0.35, 2.4);
+    const mat = new THREE.MeshStandardMaterial({ color: palette.temple, roughness: 0.6, metalness: 0.3 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(baseX, baseY, baseZ);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    worldGroup.add(mesh);
+    const axis = i % 2 === 0 ? 'y' : 'xz';
+    platformMeshes.push({
+      mesh, baseX, baseY, baseZ, axis,
+      amp: axis === 'y' ? 1.6 : 2.2,
+      phase: i * 1.3,
+      speed: CFG.mechSpeed,
+    });
+  }
+}
+
+function buildRaceTrack() {
+  const S = CFG.mapSize;
+  const points = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = (i / 40) * Math.PI * 2;
+    const r = S * 0.30 + Math.sin(t * 3) * 3.5;
+    const x = Math.cos(t) * r;
+    const z = Math.sin(t) * r;
+    const y = getTerrainY(x, z) + 0.55;
+    points.push(new THREE.Vector3(x, y, z));
+  }
+  const curve = new THREE.CatmullRomCurve3(points, true);
+  trackCurve = curve;
+  const tubeGeo = new THREE.TubeGeometry(curve, 140, 0.22, 6, true);
+  const tubeMat = new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.7, metalness: 0.5 });
+  const tube = new THREE.Mesh(tubeGeo, tubeMat);
+  tube.castShadow = true;
+  worldGroup.add(tube);
+
+  // 原创卡丁车
+  const kartColors = [0xff5a5a, 0x5a9cff, 0xffd54a];
+  for (let i = 0; i < 3; i++) {
+    const kart = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.45, 1.3),
+      new THREE.MeshStandardMaterial({ color: kartColors[i], roughness: 0.55, metalness: 0.25 })
+    );
+    body.position.y = 0.45; body.castShadow = true;
+    kart.add(body);
+    const driver = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 8, 6),
+      new THREE.MeshStandardMaterial({ color: 0xffcc99, roughness: 0.8 })
+    );
+    driver.position.set(0, 0.85, -0.1); driver.castShadow = true;
+    kart.add(driver);
+    worldGroup.add(kart);
+    raceKarts.push({ group: kart, t: i * 0.33, speed: 0.035 + i * 0.004 });
+  }
+}
+
+function buildMineCartTrack() {
+  const S = CFG.mapSize;
+  const baseX = S * 0.30;
+  const baseZ = S * 0.28;
+  const pts = [];
+  for (let i = 0; i <= 30; i++) {
+    const t = (i / 30) * Math.PI * 2;
+    const r = 5.5 + Math.sin(t * 2.5) * 1.8;
+    const x = baseX + Math.cos(t) * r;
+    const z = baseZ + Math.sin(t) * r * 0.75;
+    const y = getTerrainY(x, z) + 1.2 + Math.sin(t * 4) * 0.9;
+    pts.push(new THREE.Vector3(x, y, z));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  const geo = new THREE.TubeGeometry(curve, 90, 0.12, 5, true);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.85, metalness: 0.2 });
+  const track = new THREE.Mesh(geo, mat);
+  track.castShadow = true;
+  worldGroup.add(track);
+
+  // 矿车
+  const cart = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 0.55, 1.3),
+    new THREE.MeshStandardMaterial({ color: 0x8a5a2a, roughness: 0.7, metalness: 0.3 })
+  );
+  body.position.y = 0.45; body.castShadow = true;
+  cart.add(body);
+  const ore = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.22, 0),
+    new THREE.MeshStandardMaterial({ color: 0xffd54a, emissive: 0xffaa00, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.8 })
+  );
+  ore.position.y = 0.8; ore.castShadow = true;
+  cart.add(ore);
+  worldGroup.add(cart);
+  mineCarts.push({ group: cart, curve, t: 0, speed: 0.045 });
+}
+
+function buildChallengeBlocks() {
+  // 三个金色钥匙方块，放置在可达位置
+  const S = CFG.mapSize;
+  const positions = [
+    { x: -S * 0.18, z: S * 0.10, label: 'A' },
+    { x: S * 0.12, z: -S * 0.22, label: 'B' },
+    { x: S * 0.26, z: S * 0.14, label: 'C' },
+  ];
+  positions.forEach((p, idx) => {
+    const y = getTerrainY(p.x, p.z) + 1.1;
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.3, 1.3, 1.3),
+      new THREE.MeshStandardMaterial({
+        color: 0xffe066, emissive: 0xffaa00, emissiveIntensity: 0.5,
+        roughness: 0.35, metalness: 0.6,
+      })
+    );
+    mesh.position.set(p.x, y, p.z);
+    mesh.castShadow = true;
+    worldGroup.add(mesh);
+    state.challengeBlocks.push({ mesh, x: p.x, y, z: p.z, earned: false, index: idx });
+  });
+}
+
+function buildPlayer() {
+  const group = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xff6b6b, roughness: 0.6 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.55, 4, 10), bodyMat);
+  body.position.y = 0.72; body.castShadow = true;
+  group.add(body);
+
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xffd9b3, roughness: 0.75 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.30, 12, 10), headMat);
+  head.position.y = 1.35; head.castShadow = true;
+  group.add(head);
+
+  // 眼睛
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e });
+  [-0.11, 0.11].forEach((x) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), eyeMat);
+    eye.position.set(x, 1.42, 0.27);
+    group.add(eye);
+  });
+
+  // 帽子（原创）
+  const hatMat = new THREE.MeshStandardMaterial({ color: 0x4a6aff, roughness: 0.6 });
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.16, 12), hatMat);
+  hat.position.y = 1.62; hat.castShadow = true;
+  group.add(hat);
+
+  const startX = 0, startZ = CFG.mapSize * 0.12;
+  const startY = getTerrainY(startX, startZ) + 0.1;
+  group.position.set(startX, startY, startZ);
+  group.castShadow = true;
+  worldGroup.add(group);
+  playerGroup = group;
+  playerMesh = group;
+  state.playerPos.copy(group.position);
+}
+
+/* ============================================================
+   7. 主生成入口
+   ============================================================ */
+function regenerateWorld() {
+  clearWorld();
+  rng = mulberry32(hashString(CFG.seed));
+  palette = THEME_PALETTES[CFG.theme] || THEME_PALETTES.sunny;
+  applyLighting();
+
+  buildTerrain();
+  buildCastle();
+  buildFortress();
+  buildGreenPeak();
+  buildJungleZone();
+  buildWater();
+  buildCoins();
+  buildBlocks();
+  buildMovingPlatforms();
+  buildRaceTrack();
+  buildMineCartTrack();
+  buildChallengeBlocks();
+  buildPlayer();
+
+  // 重置玩家状态
+  state.coins = 0;
+  state.keys = [false, false, false];
+  state.gateOpen = false;
+  state.gameWon = false;
+  state.playerVelY = 0;
+  state.playerOnGround = true;
+  updateHUD();
+  applyCameraMode(true);
+  controls.target.set(0, 8, 0);
+  toast('新世界已生成 · 种子 ' + CFG.seed);
+}
+
+/* ============================================================
+   8. 相机模式
+   ============================================================ */
+function applyCameraMode(snap = false) {
+  const S = CFG.mapSize;
+  const mode = CFG.cameraMode;
+  if (mode === 'overhead') {
+    camera.position.set(0, S * 0.95, 0.01);
+    controls.target.set(0, 0, 0);
+  } else if (mode === 'orbit') {
+    camera.position.set(S * 0.62, S * 0.48, S * 0.68);
+    controls.target.set(0, 6, 0);
+  } else if (mode === 'side') {
+    camera.position.set(S * 0.92, S * 0.34, 0);
+    controls.target.set(0, 5, 0);
+    controls.minPolarAngle = Math.PI * 0.28;
+    controls.maxPolarAngle = Math.PI * 0.62;
+  } else if (mode === 'third') {
+    // 跟随玩家，每帧更新
+    controls.target.copy(playerGroup.position).add(new THREE.Vector3(0, 1.0, 0));
+    camera.position.copy(playerGroup.position).add(new THREE.Vector3(0, 4.5, -7.5));
+  } else if (mode === 'minecart') {
+    // 矿车视角，每帧更新
+    const mc = mineCarts[0];
+    if (mc) {
+      const p = mc.curve.getPoint(mc.t);
+      const tangent = mc.curve.getTangent(mc.t);
+      camera.position.copy(p).add(new THREE.Vector3(0, 2.2, 0));
+      controls.target.copy(p).add(tangent.clone().multiplyScalar(3));
+    }
+  }
+  if (snap) controls.update();
+}
+
+/* ============================================================
+   9. 玩家控制与物理
+   ============================================================ */
+const keyMap = {
+  KeyW: 'forward', ArrowUp: 'forward',
+  KeyS: 'back', ArrowDown: 'back',
+  KeyA: 'left', ArrowLeft: 'left',
+  KeyD: 'right', ArrowRight: 'right',
+  Space: 'jump',
+};
+
+window.addEventListener('keydown', (e) => {
+  const action = keyMap[e.code];
+  if (action) {
+    state.keysPressed[action] = true;
+    if (e.code === 'Space') e.preventDefault();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const action = keyMap[e.code];
+  if (action) state.keysPressed[action] = false;
+});
+
+// 触摸按钮
+document.querySelectorAll('.tbtn[data-key]').forEach((btn) => {
+  const code = btn.dataset.key;
+  const action = keyMap[code];
+  if (!action) return;
+  const down = (e) => { e.preventDefault(); state.keysPressed[action] = true; };
+  const up = (e) => { e.preventDefault(); state.keysPressed[action] = false; };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointerleave', up);
+  btn.addEventListener('pointercancel', up);
+});
+
+function updatePlayer(dt) {
+  if (!playerGroup) return;
+  const speed = 6.2;
+  const gravity = 22;
+  const jumpForce = 8.8;
+
+  // 相机相对移动方向
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  forward.y = 0; forward.normalize();
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+  let move = new THREE.Vector3();
+  if (state.keysPressed.forward) move.add(forward);
+  if (state.keysPressed.back) move.sub(forward);
+  if (state.keysPressed.left) move.sub(right);
+  if (state.keysPressed.right) move.add(right);
+  if (move.lengthSq() > 0) move.normalize();
+
+  const nx = playerGroup.position.x + move.x * speed * dt;
+  const nz = playerGroup.position.z + move.z * speed * dt;
+  const half = CFG.mapSize / 2 - 1.5;
+  const clampedX = clamp(nx, -half, half);
+  const clampedZ = clamp(nz, -half, half);
+
+  // 地面高度
+  let groundY = getTerrainY(clampedX, clampedZ);
+
+  // 移动平台顶部
+  for (const mp of platformMeshes) {
+    const p = mp.mesh.position;
+    const dx = Math.abs(clampedX - p.x);
+    const dz = Math.abs(clampedZ - p.z);
+    if (dx < 1.35 && dz < 1.35) {
+      const topY = p.y + 0.35;
+      if (playerGroup.position.y >= topY - 0.6 && playerGroup.position.y <= topY + 0.6) {
+        groundY = Math.max(groundY, topY);
+      }
+    }
+  }
+
+  // 跳跃
+  if (state.keysPressed.jump && state.playerOnGround) {
+    state.playerVelY = jumpForce;
+    state.playerOnGround = false;
+  }
+
+  // 垂直物理
+  if (!state.playerOnGround) {
+    state.playerVelY -= gravity * dt;
+    playerGroup.position.y += state.playerVelY * dt;
+    if (playerGroup.position.y <= groundY) {
+      playerGroup.position.y = groundY;
+      state.playerVelY = 0;
+      state.playerOnGround = true;
+    }
+  } else {
+    playerGroup.position.y = groundY;
+    if (playerGroup.position.y < groundY - 0.15) state.playerOnGround = false;
+  }
+
+  playerGroup.position.x = clampedX;
+  playerGroup.position.z = clampedZ;
+
+  // 朝向移动方向
+  if (move.lengthSq() > 0.001) {
+    const targetYaw = Math.atan2(move.x, move.z);
+    playerGroup.rotation.y = lerp(playerGroup.rotation.y, targetYaw, 1 - Math.pow(0.001, dt));
+  }
+
+  // 碰撞检测：金币
+  for (const c of state.allCoins) {
+    if (c.collected) continue;
+    const dx = playerGroup.position.x - c.x;
+    const dy = (playerGroup.position.y + 0.8) - c.y;
+    const dz = playerGroup.position.z - c.z;
+    if (dx * dx + dy * dy + dz * dz < 1.5 * 1.5) {
+      collectCoin(c);
+    }
+  }
+
+  // 碰撞检测：普通方块
+  for (const b of state.allBlocks) {
+    if (b.hit) continue;
+    const dx = playerGroup.position.x - b.x;
+    const dy = (playerGroup.position.y + 1.0) - b.y;
+    const dz = playerGroup.position.z - b.z;
+    if (dx * dx + dy * dy + dz * dz < 1.35 * 1.35) {
+      hitBlock(b);
+    }
+  }
+
+  // 碰撞检测：挑战方块
+  for (const cb of state.challengeBlocks) {
+    if (cb.earned) continue;
+    const dx = playerGroup.position.x - cb.x;
+    const dy = (playerGroup.position.y + 1.0) - cb.y;
+    const dz = playerGroup.position.z - cb.z;
+    if (dx * dx + dy * dy + dz * dz < 1.6 * 1.6) {
+      earnKey(cb);
+    }
+  }
+
+  // 检查大门
+  if (state.gate && !state.gateOpen && state.keys.every(Boolean)) {
+    const dx = playerGroup.position.x - state.gate.getWorldPosition(new THREE.Vector3()).x;
+    const dz = playerGroup.position.z - state.gate.getWorldPosition(new THREE.Vector3()).z;
+    if (dx * dx + dz * dz < 4.5 * 4.5) {
+      openGate();
+    }
+  }
+
+  state.playerPos.copy(playerGroup.position);
+}
+
+function collectCoin(c) {
+  c.collected = true;
+  state.coins++;
+  const dummy = new THREE.Object3D();
+  dummy.position.set(c.x, -999, c.z);
+  dummy.updateMatrix();
+  c.mesh.setMatrixAt(c.index, dummy.matrix);
+  c.mesh.instanceMatrix.needsUpdate = true;
+  updateHUD();
+}
+
+function hitBlock(b) {
+  b.hit = true;
+  // 方块变暗
+  const dummy = new THREE.Object3D();
+  dummy.position.set(b.x, b.y + 0.6, b.z);
+  dummy.scale.setScalar(0.95);
+  dummy.updateMatrix();
+  b.mesh.setMatrixAt(b.index, dummy.matrix);
+  b.mesh.instanceMatrix.needsUpdate = true;
+
+  // 释放金币
+  for (let i = 0; i < 3; i++) {
+    spawnCoinPop(b.x, b.y + 1.2, b.z);
+    state.coins++;
+  }
+  updateHUD();
+  toast('+3 金币');
+}
+
+function spawnCoinPop(x, y, z) {
+  const geo = new THREE.SphereGeometry(0.18, 8, 6);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffd54a, emissive: 0xffaa00, emissiveIntensity: 0.8 });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  worldGroup.add(m);
+  const start = performance.now();
+  const anim = () => {
+    const t = (performance.now() - start) / 600;
+    if (t >= 1) { worldGroup.remove(m); return; }
+    m.position.y = y + t * 1.2;
+    m.scale.setScalar(1 - t * 0.7);
+    requestAnimationFrame(anim);
+  };
+  anim();
+}
+
+function earnKey(cb) {
+  cb.earned = true;
+  const idx = cb.index;
+  state.keys[idx] = true;
+  cb.mesh.material.color.setHex(0x67e08a);
+  cb.mesh.material.emissive.setHex(0x2a8a4a);
+  updateHUD();
+
+  const labels = ['力量钥匙', '速度钥匙', '勇气钥匙'];
+  toast('获得 ' + labels[idx] + '！');
+  if (state.keys.every(Boolean)) {
+    toast('三把钥匙集齐！前往反派堡垒大门解锁');
+  }
+}
+
+function openGate() {
+  state.gateOpen = true;
+  state.gate.material.color.setHex(0x67e08a);
+  state.gate.material.emissive = new THREE.Color(0x2a8a4a);
+  state.gate.material.emissiveIntensity = 0.8;
+  state.gameWon = true;
+  toast('堡垒大门已解锁！');
+  launchFireworks();
+  updateHUD();
+}
+
+function launchFireworks() {
+  for (let burst = 0; burst < 5; burst++) {
+    setTimeout(() => {
+      const origin = state.gate.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 6, 0));
+      const color = new THREE.Color().setHSL(rng(), 0.9, 0.6);
+      for (let i = 0; i < 28; i++) {
+        const geo = new THREE.SphereGeometry(0.09, 5, 4);
+        const mat = new THREE.MeshBasicMaterial({ color });
+        const p = new THREE.Mesh(geo, mat);
+        p.position.copy(origin);
+        const vel = new THREE.Vector3(
+          (rng() - 0.5) * 9,
+          rng() * 7 + 2,
+          (rng() - 0.5) * 9
+        );
+        worldGroup.add(p);
+        state.fireworks.push({ mesh: p, vel, life: 1.6 + rng() * 0.6, age: 0 });
+      }
+    }, burst * 280);
+  }
+}
+
+/* ============================================================
+   10. HUD 更新
+   ============================================================ */
+function updateHUD() {
+  $('coinCount').textContent = state.coins;
+  for (let i = 0; i < 3; i++) {
+    const el = $('key' + i);
+    if (state.keys[i]) {
+      el.classList.add('earned');
+      el.innerHTML = '✓';
+    } else {
+      el.classList.remove('earned');
+      el.innerHTML = '?';
+    }
+  }
+  if (state.gameWon) $('challengeText').textContent = '堡垒已解锁 · 世界通关！';
+  else if (state.keys.every(Boolean)) $('challengeText').textContent = '前往反派堡垒大门';
+  else $('challengeText').textContent = '撞击金色方块获得钥匙';
+}
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   11. 动画更新
+   ============================================================ */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // 移动平台
+  for (const mp of platformMeshes) {
+    const p = mp.mesh.position;
+    if (mp.axis === 'y') {
+      p.y = mp.baseY + Math.sin(t * mp.speed + mp.phase) * mp.amp;
+    } else {
+      p.x = mp.baseX + Math.sin(t * mp.speed + mp.phase) * mp.amp;
+      p.z = mp.baseZ + Math.cos(t * mp.speed + mp.phase) * mp.amp * 0.6;
+    }
+  }
+
+  // 旋转金币（整体实例矩阵不需要逐帧更新，但可以轻微旋转实例化网格）
+  if (state.coinInstances) {
+    state.coinInstances.rotation.y = t * 0.6;
+  }
+
+  // 卡丁车
+  for (const k of raceKarts) {
+    k.t = (k.t + dt * k.speed * CFG.mechSpeed) % 1;
+    const p = trackCurve.getPoint(k.t);
+    const tangent = trackCurve.getTangent(k.t);
+    k.group.position.copy(p);
+    k.group.lookAt(p.clone().add(tangent));
+  }
+
+  // 矿车
+  for (const mc of mineCarts) {
+    mc.t = (mc.t + dt * mc.speed * CFG.mechSpeed) % 1;
+    const p = mc.curve.getPoint(mc.t);
+    const tangent = mc.curve.getTangent(mc.t);
+    mc.group.position.copy(p);
+    mc.group.lookAt(p.clone().add(tangent));
+  }
+
+  // 漂浮挑战方块
+  for (const cb of state.challengeBlocks) {
+    if (!cb.earned) {
+      cb.mesh.position.y = cb.y + Math.sin(t * 2.2 + cb.index) * 0.25;
+      cb.mesh.rotation.y = t * 0.8;
+    }
+  }
+
+  // 玩家
+  updatePlayer(dt);
+
+  // 烟花
+  for (let i = state.fireworks.length - 1; i >= 0; i--) {
+    const f = state.fireworks[i];
+    f.age += dt;
+    if (f.age > f.life) {
+      worldGroup.remove(f.mesh);
+      f.mesh.geometry.dispose();
+      f.mesh.material.dispose();
+      state.fireworks.splice(i, 1);
+      continue;
+    }
+    f.vel.y -= 9.8 * dt * 0.5;
+    f.mesh.position.addScaledVector(f.vel, dt);
+    f.mesh.scale.setScalar(Math.max(0.01, 1 - f.age / f.life));
+  }
+
+  // 相机模式持续更新
+  if (CFG.cameraMode === 'third' && playerGroup) {
+    const target = playerGroup.position.clone().add(new THREE.Vector3(0, 1.0, 0));
+    controls.target.lerp(target, 1 - Math.pow(0.001, dt));
+    const desired = playerGroup.position.clone().add(new THREE.Vector3(0, 4.5, -7.5));
+    camera.position.lerp(desired, 1 - Math.pow(0.01, dt));
+  } else if (CFG.cameraMode === 'minecart' && mineCarts[0]) {
+    const mc = mineCarts[0];
+    const p = mc.curve.getPoint(mc.t);
+    const tangent = mc.curve.getTangent(mc.t);
+    const desired = p.clone().add(new THREE.Vector3(0, 2.2, 0));
+    camera.position.lerp(desired, 1 - Math.pow(0.001, dt));
+    controls.target.lerp(p.clone().add(tangent.clone().multiplyScalar(3)), 1 - Math.pow(0.001, dt));
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+/* ============================================================
+   12. UI 绑定
+   ============================================================ */
+function bindRange(id, key, fmt) {
+  const el = $(id);
+  const label = $('v_' + id);
+  const update = () => {
+    const val = parseFloat(el.value);
+    CFG[key] = val;
+    if (label) label.textContent = fmt ? fmt(val) : val.toFixed(2);
+  };
+  el.addEventListener('input', update);
+  update();
+}
+
+bindRange('mapSize', 'mapSize', (v) => v.toFixed(0));
+bindRange('levels', 'levels', (v) => v.toFixed(0));
+bindRange('heightScale', 'heightScale', (v) => v.toFixed(2));
+bindRange('hillRound', 'hillRound', (v) => v.toFixed(2));
+bindRange('blockDensity', 'blockDensity', (v) => v.toFixed(2));
+bindRange('coinCount', 'coinCount', (v) => v.toFixed(0));
+bindRange('movingPlatforms', 'movingPlatforms', (v) => v.toFixed(0));
+bindRange('mechSpeed', 'mechSpeed', (v) => v.toFixed(2));
+bindRange('zoneRatio', 'zoneRatio', (v) => v.toFixed(2));
+bindRange('waterRatio', 'waterRatio', (v) => v.toFixed(2));
+bindRange('timeOfDay', 'timeOfDay', (v) => v.toFixed(2));
+bindRange('exposure', 'exposure', (v) => v.toFixed(2));
+bindRange('ambientFill', 'ambientFill', (v) => v.toFixed(2));
+bindRange('sunPower', 'sunPower', (v) => v.toFixed(2));
+bindRange('sunHeight', 'sunHeight', (v) => v.toFixed(2));
+
+$('theme').addEventListener('change', (e) => {
+  CFG.theme = e.target.value;
+  palette = THEME_PALETTES[CFG.theme] || THEME_PALETTES.sunny;
+  applyLighting();
+  // 快速重生成以应用新主题
+  regenerateWorld();
+});
+
+$('cameraMode').addEventListener('change', (e) => {
+  CFG.cameraMode = e.target.value;
+  controls.minPolarAngle = 0;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  applyCameraMode(true);
+  if (CFG.cameraMode === 'third' || CFG.cameraMode === 'minecart') {
+    // 让后续帧接管
+  }
+});
+
+$('seedInput').addEventListener('change', (e) => {
+  CFG.seed = e.target.value.trim() || 'snes-2025';
+});
+
+$('randomSeed').addEventListener('click', () => {
+  CFG.seed = Math.random().toString(36).slice(2, 10);
+  $('seedInput').value = CFG.seed;
+  regenerateWorld();
+});
+
+$('regenerate').addEventListener('click', () => {
+  CFG.seed = $('seedInput').value.trim() || 'snes-2025';
+  regenerateWorld();
+});
+
+$('panelToggle').addEventListener('click', () => {
+  const p = $('panel');
+  p.classList.toggle('collapsed');
+  $('panelToggle').textContent = p.classList.contains('collapsed') ? '⟩' : '⟨';
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 初始生成
+regenerateWorld();
+animate();
+
+/* ============================================================
+   13. 调试 / 自检辅助
+   ============================================================ */
+window.__world = {
+  CFG, state, scene, camera, renderer,
+  regenerate: regenerateWorld,
+  getTerrainY,
+};
+console.log('[Procedural 3D Theme World] 已加载。非官方粉丝概念演示。');
+</script>
+</body>
+</html>

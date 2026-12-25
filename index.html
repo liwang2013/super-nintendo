@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sunny">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One prompt, six theme parks · Visual LLM benchmark</title>
+<meta name="description" content="Six models got the same brief: build a playable 3D platform-game theme park in one HTML file. Walk into each one and compare them side by side.">
+<meta name="theme-color" content="#4db2f2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One prompt, six theme parks">
+<meta property="og:description" content="Six models built the same 3D platform-game park. Walk into each one and compare them side by side.">
+<meta property="og:url" content="https://liwang2013.github.io/super-nintendo/">
+<meta property="og:image" content="https://liwang2013.github.io/super-nintendo/screenshots/social-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 30V15a12 12 0 0 1 24 0v15z' fill='%2337b24d' stroke='%231c2340' stroke-width='2.5'/%3E%3Ccircle cx='12' cy='16' r='2.6' fill='%231c2340'/%3E%3Ccircle cx='21' cy='16' r='2.6' fill='%231c2340'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Titan One";src:url(assets/titan-one-latin.woff2) format("woff2");font-display:swap}
+
+/* The page wears the same four themes as the worlds. */
+:root{
+  --sky:#4db2f2; --ground:#4bab35; --ground-2:#3a8f29; --path:#f6dfa4;
+  --paper:#fff9ea; --ink:#1c2340; --soft:#565d7a; --edge:#1c2340; --rule:#e3d9bd;
+  --coin:#ffc928; --on-coin:#1c2340; --on-ground:#fff; --link:#b3341a;
+  --r:16px;
+  --display:"Titan One","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --body:ui-rounded,"SF Pro Rounded","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+[data-theme=lava]{
+  --sky:#5c1f27; --ground:#8c2f1c; --ground-2:#6d2114; --path:#ffb35c;
+  --paper:#24101a; --ink:#ffeadb; --soft:#d0a79c; --edge:#0f0509; --rule:#4a2430;
+  --coin:#ff8f2e; --on-coin:#240c08; --on-ground:#fff; --link:#ffab66;
+}
+[data-theme=jungle]{
+  --sky:#ec9450; --ground:#23734a; --ground-2:#195a39; --path:#f3c983;
+  --paper:#fff2da; --ink:#2b2416; --soft:#6d6048; --edge:#2b2416; --rule:#e6d2a8;
+  --coin:#ffb52e; --on-coin:#2b2416; --on-ground:#fff; --link:#9c4414;
+}
+[data-theme=retro]{
+  --sky:#6b8cff; --ground:#0a8f0a; --ground-2:#066e06; --path:#fcd8a8;
+  --paper:#fcfcfc; --ink:#101018; --soft:#50505c; --edge:#101018; --rule:#d8d8d8;
+  --coin:#f8b800; --on-coin:#101018; --on-ground:#fff; --link:#b03a04; --r:0px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+.nb{white-space:nowrap}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);overflow-x:hidden;transition:background .4s,color .4s}
+img{display:block;max-width:100%}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08;text-wrap:balance}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3{font-weight:900;line-height:1.2}
+:focus-visible{outline:3px solid var(--coin);outline-offset:3px;box-shadow:0 0 0 3px var(--edge)}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+
+/* chunky controls: solid outline, solid drop, and they press down */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:9px 20px;border:3px solid var(--edge);border-radius:var(--r);background:var(--paper);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 5px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--edge)}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--edge)}
+.btn.go{background:var(--coin);color:var(--on-coin);font-size:18px}
+.btn svg{width:14px;height:16px;fill:currentColor}
+
+/* ---------- stage ---------- */
+#stage{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;background:var(--sky);display:flex;flex-direction:column}
+#shots,#shots img{position:absolute;inset:0;width:100%;height:100%}
+#shots img{object-fit:cover}
+.top{position:relative;z-index:2;display:flex;align-items:flex-start;gap:12px;padding:22px 28px 0}
+.top h1{flex:1;font-size:clamp(32px,4.6vw,64px);color:#fff;-webkit-text-stroke:9px #1c2340;paint-order:stroke fill;letter-spacing:.005em}
+.top h1 span{display:block;max-width:11em}
+:lang(zh) h1{word-break:keep-all}
+.top .btn{min-height:42px;padding:6px 15px;font-size:15px;border-width:3px}
+.mid{position:relative;z-index:2;flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 28px 34px;pointer-events:none}
+.mid>*{pointer-events:auto}
+.card{width:min(410px,100%);background:var(--paper);border:3px solid var(--edge);border-radius:var(--r);box-shadow:0 7px 0 var(--edge);padding:20px 22px 24px;transition:background .4s}
+.card h2{font-size:clamp(27px,2.7vw,37px)}
+.card .facts{color:var(--soft);font-size:14.5px;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.card .hint{font-size:14.5px;margin-top:9px}
+.card .row{display:flex;align-items:center;gap:20px;margin-top:18px}
+.themes{display:flex;gap:8px;background:var(--paper);border:3px solid var(--edge);border-radius:var(--r);box-shadow:0 7px 0 var(--edge);padding:9px;transition:background .4s}
+.themes button{border:0;background:none;border-radius:calc(var(--r)*.55);padding:6px 8px 4px;font-size:13px;font-weight:600;line-height:1.3;min-width:74px}
+.themes i{display:block;height:36px;margin:0 auto 5px;border:3px solid var(--edge);border-radius:calc(var(--r)*.5)}
+.themes button[aria-pressed=true]{background:var(--coin);color:var(--on-coin)}
+.themes button:not([aria-pressed=true]):hover{background:var(--rule)}
+.t-sunny{background:linear-gradient(#4db2f2 58%,#4bab35 58%)}
+.t-lava{background:linear-gradient(#3b1220 58%,#ff5a22 58%)}
+.t-jungle{background:linear-gradient(#f29a52 58%,#23734a 58%)}
+.t-retro{background:conic-gradient(#0a8f0a 25%,#6b8cff 0 50%,#0a8f0a 0 75%,#6b8cff 0) 0 0/16px 16px}
+
+/* the path: six stops, one little traveller */
+#rail{position:relative;z-index:2;background:var(--ground);border-top:3px solid var(--edge);padding:18px 28px 16px;transition:background .4s}
+#rail::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:radial-gradient(circle at 12px -3px,var(--ground-2) 11px,transparent 11.5px) 0 0/24px 9px repeat-x}
+#stops{position:relative;display:grid;grid-template-columns:repeat(6,1fr);max-width:1180px;margin-inline:auto;list-style:none}
+#stops::before{content:"";position:absolute;left:8.333%;right:8.333%;top:31px;border-top:6px dotted var(--path)}
+#stops li{display:grid;justify-items:center}
+#stops button{position:relative;border:0;background:none;color:var(--on-ground);font-size:14px;font-weight:600;line-height:1.25;display:grid;justify-items:center;gap:8px;max-width:100%}
+#stops img{width:98px;height:62px;object-fit:cover;border:3px solid var(--edge);border-radius:calc(var(--r)*.75);transition:transform .15s,border-color .15s}
+#stops button:hover img{transform:translateY(-4px)}
+#stops [aria-current=true] img{border-color:var(--coin);box-shadow:0 0 0 3px var(--edge)}
+#pip{position:absolute;left:0;top:-43px;width:44px;height:48px;margin-left:-22px;z-index:3;pointer-events:none}
+
+/* ---------- sections ---------- */
+section.s{padding:92px 0 0}
+.s h2{font-size:clamp(30px,4vw,50px)}
+.s .sub{color:var(--soft);max-width:72ch;margin-top:12px}
+.s .head{display:flex;flex-wrap:wrap;gap:22px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:30px}
+
+/* wall */
+.wall{display:grid;gap:14px}
+.w-row{display:grid;grid-template-columns:minmax(190px,1fr) 4fr;gap:20px;align-items:center}
+.w-row+.w-row{border-top:2px solid var(--rule);padding-top:14px}
+.w-row h3{font-size:21px}
+.w-row p{color:var(--soft);font-size:14px;line-height:1.5;margin-top:5px;font-variant-numeric:tabular-nums}
+.w-shots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.w-shots a{position:relative;display:block;aspect-ratio:16/10;border:3px solid var(--edge);border-radius:calc(var(--r)*.7);overflow:hidden;background:var(--sky);transition:transform .15s,box-shadow .15s}
+.w-shots a:hover{transform:translateY(-4px);box-shadow:0 5px 0 var(--edge)}
+.w-shots img{width:100%;height:100%;object-fit:cover}
+.w-head{color:var(--soft);font-weight:700;font-size:14.5px}
+.w-head .w-shots span{padding-left:3px}
+
+/* compare */
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-bottom:18px}
+.tools select{min-height:46px;border:3px solid var(--edge);border-radius:var(--r);background:var(--paper);padding:7px 12px;font-weight:600;max-width:100%}
+.tools .btn{margin-left:auto}
+.compare{--p:50%;position:relative;aspect-ratio:16/10;max-height:86vh;width:100%;border:3px solid var(--edge);border-radius:var(--r);overflow:hidden;background:var(--sky);touch-action:pan-y}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none}
+.compare .b{clip-path:inset(0 0 0 var(--p))}
+.compare .bar{position:absolute;inset:0 auto 0 var(--p);width:6px;margin-left:-3px;background:var(--coin);border-inline:1.5px solid #1c2340;pointer-events:none}
+.compare .bar svg{position:absolute;top:50%;left:50%;width:54px;height:54px;transform:translate(-50%,-50%)}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.compare:focus-within{outline:3px solid var(--coin);outline-offset:3px}
+.compare .tag{position:absolute;bottom:14px;max-width:44%;padding:5px 13px;border:3px solid var(--edge);border-radius:var(--r);background:var(--paper);font-weight:700;font-size:14.5px;line-height:1.3;pointer-events:none}
+.compare .tag.l{left:14px}.compare .tag.r{right:14px}
+
+/* scorecard */
+.score{width:100%;border-collapse:collapse}
+.score th,.score td{border-bottom:2px solid var(--rule);padding:12px 8px;text-align:center}
+.score th:first-child{text-align:left;padding-left:0;font-weight:400;width:44%}
+.score tbody th b{display:block;font-weight:700}
+.score tbody th span{color:var(--soft);font-size:14.5px}
+.score thead th{font-size:14.5px;font-weight:700;line-height:1.25;vertical-align:bottom}
+.score tfoot td,.score tfoot th{border:0;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.score tfoot th:first-child{font-weight:800;font-size:17px}
+.score label{display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.score input{appearance:none;width:32px;height:32px;border:3px solid var(--edge);border-radius:50%;background:var(--rule);transition:transform .15s,background .15s;cursor:pointer}
+[data-theme=lava] .score input{border-color:var(--soft)}
+.score input:hover{transform:scale(1.1)}
+.score input:checked{background:radial-gradient(ellipse 4px 8px,var(--paper) 96%,transparent) var(--coin)}
+
+/* prompt */
+.prompt{display:grid;grid-template-columns:1.05fr 1fr;gap:28px 64px;align-items:start}
+.prompt blockquote{font-size:clamp(18px,1.75vw,22px);line-height:1.5;margin-bottom:26px}
+.prompt .btns{display:flex;flex-wrap:wrap;gap:16px}
+.prompt ul{list-style:none}
+.prompt li{padding:11px 0;border-bottom:2px solid var(--rule)}
+.prompt li:first-child{padding-top:0}
+.prompt li b{margin-right:4px}
+.prompt li span{color:var(--soft)}
+
+footer{margin-top:110px;background:var(--ground);color:var(--on-ground);border-top:3px solid var(--edge);padding:36px 0 44px;font-size:14.5px;transition:background .4s}
+footer p{max-width:88ch}
+footer p+p{margin-top:10px}
+footer a{color:inherit}
+
+@media (max-width:1100px){
+  .mid{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:18px}
+}
+@media (max-width:760px){
+  .wrap{width:calc(100% - 32px)}
+  #stage{min-height:660px}
+  .top{padding:14px 16px 0;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .top h1{-webkit-text-stroke-width:7px;order:1;flex:1 0 100%;font-size:33px;margin-top:-4px}
+  .top .btn{padding:4px 11px;font-size:14px}
+  .mid{padding:0 16px 48px;gap:16px}
+  .card{padding:15px 17px 19px}
+  .card .row{margin-top:14px}
+  .themes{width:100%;gap:2px;padding:6px}
+  .themes button{flex:1;min-width:0;padding:5px 2px 3px}
+  .themes i{height:24px;width:42px}
+  #rail{padding:16px 8px 14px}
+  #stops img{width:50px;height:44px}
+  #stops::before{top:21px;border-top-width:5px}
+  #stops span{display:none}
+  section.s{padding-top:68px}
+  .w-head{display:none}
+  .w-row{grid-template-columns:minmax(0,1fr);gap:11px}
+  .w-shots{grid-template-columns:repeat(4,62%);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:5px 16px 9px}
+  .w-shots a{scroll-snap-align:center}
+  .tools .btn{margin-left:0}
+  .tools select{flex:1 1 100%}
+  .tools .vs{display:none}
+  .compare .tag{font-size:12.5px;padding:3px 9px;bottom:9px}
+  .compare .tag.l{left:9px}.compare .tag.r{right:9px}
+  .score th,.score td{padding:9px 0}
+  .score th:first-child{width:auto;padding-right:8px;font-size:14.5px}
+  .score tbody th span{display:none}
+  .score thead th:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;white-space:nowrap;font-size:12.5px;height:138px;width:35px;padding:0 9px}
+  .score label{width:35px}
+  .score input{width:27px;height:27px}
+  .prompt{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header id="stage">
+  <div id="shots"></div>
+  <div class="top">
+    <h1><span data-i="h1">One prompt, six theme parks</span></h1>
+    <button class="btn" id="lang" type="button">中文</button>
+    <a class="btn" href="https://github.com/liwang2013/super-nintendo">GitHub</a>
+  </div>
+  <div class="mid">
+    <div class="card" aria-live="polite">
+      <h2 id="name">Claude Opus 5.6</h2>
+      <p class="facts" id="facts"></p>
+      <p class="hint" data-i="lede">Six models got the same brief: a playable 3D platform-game park in a single HTML file. Pick a stop and walk in.</p>
+      <div class="row">
+        <a class="btn go" id="play" href="claude-opus-5.6.html"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 0v16L14 8z"/></svg><span data-i="play">Play this park</span></a>
+        <a id="source" href="https://github.com/liwang2013/super-nintendo/blob/main/claude-opus-5.6.html" data-i="source">Source</a>
+      </div>
+    </div>
+    <div class="themes" role="group" aria-label="Theme" data-i-label="themeLabel"></div>
+  </div>
+  <nav id="rail" aria-label="Parks" data-i-label="parks">
+    <ol id="stops"></ol>
+  </nav>
+</header>
+
+<main>
+  <section class="s wrap" id="wall">
+    <div class="head"><div>
+      <h2 data-i="wallT">Every park in four themes</h2>
+      <p class="sub" data-i="wallP">Same default camera, editor panels hidden. Each picture opens the live park. Only Opus can open straight into a theme; in the others, pick it from the panel.</p>
+    </div></div>
+    <div class="wall" id="rows"></div>
+  </section>
+
+  <section class="s wrap" id="compare">
+    <div class="head">
+      <div>
+        <h2 data-i="cmpT">Put two side by side</h2>
+        <p class="sub" data-i="cmpP">Drag the divider, or use the arrow keys. The theme buttons change the whole page.</p>
+      </div>
+      <div class="themes" role="group" aria-label="Theme" data-i-label="themeLabel"></div>
+    </div>
+    <div class="tools">
+      <select id="selA" aria-label="Left park" data-i-label="left"></select>
+      <span class="vs">vs</span>
+      <select id="selB" aria-label="Right park" data-i-label="right"></select>
+      <button class="btn" id="share" type="button" data-i="share">Copy link to this comparison</button>
+    </div>
+    <div class="compare" id="cmp">
+      <img class="a" alt=""><img class="b" alt="">
+      <div class="bar"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="#ffc928" stroke="#1c2340" stroke-width="4"/><path d="M21 18l-9 9 9 9zM33 18l9 9-9 9z" fill="#1c2340"/></svg></div>
+      <span class="tag l"></span><span class="tag r"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Divider position" data-i-label="divider">
+    </div>
+  </section>
+
+  <section class="s wrap" id="score">
+    <div class="head">
+      <div>
+        <h2 data-i="scT">Keep your own score</h2>
+        <p class="sub" data-i="scP">Six checks taken from the prompt. Play a park, then drop a coin for each one it passes. Your marks stay in this browser.</p>
+      </div>
+      <button class="btn" id="clear" type="button" data-i="clear">Clear marks</button>
+    </div>
+    <table class="score"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+  </section>
+
+  <section class="s wrap" id="prompt">
+    <div class="prompt">
+      <div>
+        <h2 data-i="prT" style="margin-bottom:20px">The prompt they all got</h2>
+        <blockquote data-i="prQ">Build a web app called “Procedural 3D Theme World Generator: Super Nintendo World Edition”. Make the park a 3D side-scrolling game level you can walk into.</blockquote>
+        <div class="btns">
+          <button class="btn go" id="copy" type="button" data-i="copy">Copy the full prompt</button>
+          <a class="btn" href="https://github.com/liwang2013/super-nintendo/blob/main/prompt.md" data-i="read">Read it on GitHub</a>
+        </div>
+      </div>
+      <ul>
+        <li><b data-i="p1t">A bowl you can explore.</b> <span data-i="p1">A pipe entrance, a bright castle, a dark fortress, a domed peak and a jungle, on at least three levels.</span></li>
+        <li><b data-i="p2t">All of it from code.</b> <span data-i="p2">No external models and no online textures.</span></li>
+        <li><b data-i="p3t">A live editor.</b> <span data-i="p3">Terrain, level design, zones, theme, light and camera all apply at once.</span></li>
+        <li><b data-i="p4t">A real game.</b> <span data-i="p4">Run, jump, hit blocks for coins, then win three keys to open the fortress.</span></li>
+        <li><b data-i="p5t">Repeatable worlds.</b> <span data-i="p5">The same seed gives the same park, and every park can be finished.</span></li>
+        <li><b data-i="p6t">Self-tested.</b> <span data-i="p6">The model plays its own level, fixes what breaks and aims for 45+ FPS.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-i="f1">Parks are listed alphabetically by company, not ranked. File size and line count include any bundled library code, so they don't measure how much a model wrote. 1 KB = 1,000 bytes.</p>
+    <p data-i="f2">An unofficial, non-commercial fan concept and model comparison. Not affiliated with or endorsed by Nintendo, Universal or any model provider.</p>
+    <p><span data-i="f3">Display font:</span> <a href="assets/titan-one-OFL.txt">Titan One, SIL Open Font License</a></p>
+  </div>
+</footer>
+
+<script>
+const MODELS = [
+  { id:'claude-opus-5.6', name:'Claude Opus 5.6', by:'Anthropic', kb:'861.7', lines:'4,851', three:'r188', offline:true, hash:{ lava:'#theme=lava', jungle:'#theme=sunset', retro:'#theme=retro' } },
+  { id:'claude-sonnet-5.6', name:'Claude Sonnet 5.6', by:'Anthropic', kb:'25.0', lines:'224', three:'r128' },
+  { id:'deepseek-v4.1-flash-1017', name:'DeepSeek V4.1 Flash', by:'DeepSeek', kb:'58.0', lines:'1,707', three:'r160' },
+  { id:'gemini-4-neon', name:'Gemini 4 Neon', by:'Google', kb:'164.6', lines:'4,214', three:'r170' },
+  { id:'gemini-helium', name:'Gemini Helium', by:'Google', kb:'190.3', lines:'4,243', three:'r128' },
+  { id:'muse-spark-1.3', name:'Muse Spark 1.3', by:'Meta', kb:'578.8', lines:'4,101', three:'r170', offline:true },
+];
+const THEMES = ['sunny', 'lava', 'jungle', 'retro'];
+const CHECKS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+
+const EN = {
+  sunny:'Sunny', lava:'Lava', jungle:'Jungle', retro:'Retro',
+  lines:'lines', offline:'works offline', online:'needs internet',
+  themeLabel:'Theme', parks:'Parks', left:'Left park', right:'Right park', divider:'Divider position',
+  copied:'Copied', total:'Your total', check:'Check',
+  c1:'Three keys open the fortress', c1d:'Finish the mini challenges and see the fireworks.',
+  c2:'The hero handles well', c2d:'Run, jump and hit blocks without falling through anything.',
+  c3:'The camera stays put', c3d:'Drag the view, let go, and it should not snap back.',
+  c4:'Every slider does something', c4d:'Changes show up live, without a reload.',
+  c5:'Same seed, same park', c5d:'Regenerate, then type the old seed back in.',
+  c6:'You can tell where you are', c6d:'Castle, fortress, peak and jungle are easy to spot.',
+};
+const ZH = {
+  h1:'同一段提示词，六座主题乐园',
+  lede:'六个模型拿到同一份需求：用一个 HTML 文件，做一座能玩的 3D 平台跳跃乐园。选一站，走进去看看。',
+  play:'进入这座乐园', source:'源码',
+  sunny:'阳光', lava:'熔岩', jungle:'丛林', retro:'复古',
+  lines:'行', offline:'可离线运行', online:'需要联网',
+  themeLabel:'主题', parks:'乐园', left:'左侧乐园', right:'右侧乐园', divider:'分割线位置',
+  wallT:'每座乐园的四种主题', wallP:'统一使用默认镜头，并隐藏编辑面板。点击任意图片打开在线版本。只有 Opus 能直接打开指定主题，其他乐园需要进去后在面板里切换。',
+  cmpT:'两两对比', cmpP:'拖动分割线，或使用方向键。主题按钮会切换整个页面。',
+  share:'复制这组对比的链接', copied:'已复制',
+  scT:'自己来打分', scP:'从提示词里提炼的六项检查。玩过一座乐园，每通过一项就投一枚金币。记录只保存在这个浏览器里。',
+  clear:'清空记录', total:'你的总分', check:'检查项',
+  c1:'三把钥匙能打开堡垒', c1d:'完成小挑战，看到烟花。',
+  c2:'角色操控顺畅', c2d:'跑、跳、顶方块，不会穿模或掉出地图。',
+  c3:'镜头不回弹', c3d:'拖动视角后松手，镜头应停在原处。',
+  c4:'每个滑块都有效', c4d:'调整后立即生效，无需刷新。',
+  c5:'相同种子，相同乐园', c5d:'重新生成后，再输入原来的种子。',
+  c6:'一眼认出身在何处', c6d:'城堡、堡垒、山峰和丛林都容易辨认。',
+  prT:'它们拿到的提示词', prQ:'做一个名为“程序化 3D 主题世界生成器：超级任天堂世界版”的网页应用，把乐园变成一个能走进去的 3D 横版游戏关卡。',
+  copy:'复制完整提示词', read:'在 GitHub 上阅读',
+  p1t:'可以探索的碗状地形。', p1:'管道入口、明亮城堡、黑暗堡垒、圆顶山峰和丛林，至少三层高度。',
+  p2t:'全部由代码生成。', p2:'不使用外部模型，也不使用在线贴图。',
+  p3t:'实时编辑器。', p3:'地形、关卡、分区、主题、光照和镜头都即时生效。',
+  p4t:'真正能玩。', p4:'奔跑、跳跃、顶方块得金币，集齐三把钥匙打开堡垒。',
+  p5t:'可以复现。', p5:'相同种子生成相同乐园，而且每座都能通关。',
+  p6t:'自行测试。', p6:'模型要自己试玩、修复问题，目标 45+ FPS。',
+  f1:'乐园按公司名称的字母顺序排列，不代表排名。文件大小和行数包含内嵌的库代码，不能衡量模型实际写了多少。1 KB = 1,000 字节。',
+  f2:'非官方、非商业的同人概念与模型对比项目，与 Nintendo、Universal 及各模型厂商均无关联，也未获其认可。',
+  f3:'标题字体：',
+};
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+$$('[data-i]').forEach(el => EN[el.dataset.i] ??= el.textContent);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k) { try { return localStorage.getItem('six-parks-' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('six-parks-' + k, v); } catch {} },
+};
+const model = id => MODELS.find(m => m.id === id);
+const shot = (id, theme) => `screenshots/${id}-${theme}.webp`;
+const thumb = (id, theme) => `screenshots/thumbs/${id}-${theme}.webp`;
+const live = (m, theme) => `${m.id}.html${m.hash?.[theme] ?? ''}`;
+
+/* everything a visitor can pick lives in the URL */
+const q = new URLSearchParams(location.search);
+const known = (id, fallback) => model(id) ? id : fallback;
+const state = {
+  park: known(q.get('park'), MODELS[0].id),
+  theme: THEMES.includes(q.get('theme')) ? q.get('theme') : 'sunny',
+  a: known(q.get('a'), 'claude-opus-5.6'),
+  b: known(q.get('b'), 'muse-spark-1.3'),
+};
+let lang = ['en', 'zh'].includes(q.get('lang')) ? q.get('lang') : store.get('lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+const t = k => (lang === 'zh' ? ZH[k] : EN[k]) ?? EN[k] ?? k;
+function remember() {
+  const p = new URLSearchParams({ park: state.park, theme: state.theme, a: state.a, b: state.b });
+  if (q.get('lang')) p.set('lang', lang);
+  try { history.replaceState(null, '', `?${p}${location.hash}`); } catch {}
+}
+
+/* markup */
+$$('.themes').forEach(el => el.innerHTML = THEMES.map(th =>
+  `<button type="button" data-t="${th}"><i class="t-${th}"></i><span data-i="${th}">${EN[th]}</span></button>`).join(''));
+$('#stops').innerHTML = MODELS.map(m =>
+  `<li><button type="button" data-id="${m.id}" aria-label="${m.name}"><img alt="" width="98" height="62"><span>${m.name}</span></button></li>`).join('') +
+  `<svg id="pip" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 10C21 4 25 1 31 2c0 5-4 8-9 8" fill="#7bd64a" stroke="#1c2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 40v5M30 40v5" stroke="#1c2340" stroke-width="6" stroke-linecap="round"/><rect x="5" y="10" width="34" height="31" rx="15" fill="#ff7a4d" stroke="#1c2340" stroke-width="3"/><path d="M11 32c5 6 17 6 22 0v3c-5 5-17 5-22 0z" fill="#ffd9b8"/><circle cx="16" cy="24" r="3" fill="#1c2340"/><circle cx="28" cy="24" r="3" fill="#1c2340"/></svg>`;
+$('#rows').innerHTML =
+  `<div class="w-row w-head"><span></span><div class="w-shots">${THEMES.map(th => `<span data-i="${th}">${EN[th]}</span>`).join('')}</div></div>` +
+  MODELS.map(m => `<div class="w-row"><div><h3>${m.name}</h3><p data-facts="${m.id}"></p></div><div class="w-shots">${THEMES.map(th =>
+    `<a href="${live(m, th)}" data-alt="${m.name}|${th}"><img src="${thumb(m.id, th)}" width="480" height="300" loading="lazy" alt=""></a>`).join('')}</div></div>`).join('');
+$('#selA').innerHTML = $('#selB').innerHTML = MODELS.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+
+/* stage */
+const shots = $('#shots'), pip = $('#pip');
+let ticket = 0;
+async function paint() {
+  const mine = ++ticket, img = new Image();
+  img.alt = `${model(state.park).name}, ${t(state.theme)}`;
+  img.fetchPriority = 'high';
+  img.src = shot(state.park, state.theme);
+  if ($('img', shots)) await img.decode().catch(() => {});
+  else shots.style.background = `center/cover url(${thumb(state.park, state.theme)})`;
+  if (mine !== ticket) return;
+  const old = $$('img', shots);
+  shots.append(img);
+  if (!calm && old.length) {
+    // iris wipe, opening from wherever the traveller stands
+    const s = shots.getBoundingClientRect(), r = $(`#stops [data-id="${state.park}"] img`).getBoundingClientRect();
+    const at = `${r.left + r.width / 2 - s.left}px ${r.top - s.top}px`;
+    await img.animate([{ clipPath: `circle(0 at ${at})` }, { clipPath: `circle(150% at ${at})` }], { duration: 650, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.catch(() => {});
+  }
+  old.forEach(x => x.remove());
+}
+const stopX = id => {
+  const li = $(`#stops [data-id="${id}"]`).parentElement;
+  return li.offsetLeft + li.offsetWidth / 2;
+};
+let pipAt = null;
+function walk(id) {
+  const to = stopX(id), from = pipAt ?? to;
+  pipAt = to;
+  pip.style.transform = `translateX(${to}px)`;
+  if (calm || from === to) return;
+  const hops = Math.max(1, Math.abs(MODELS.findIndex(m => m.id === id) - walk.i)), frames = [];
+  for (let i = 0; i <= hops * 8; i++) {
+    const p = i / (hops * 8), up = Math.abs(Math.sin(p * hops * Math.PI)) * 30;
+    frames.push({ transform: `translate(${from + (to - from) * p}px,${-up}px)` });
+  }
+  pip.animate(frames, { duration: Math.min(900, 330 + hops * 130) });
+}
+function facts(m) {
+  return [m.by, `${m.kb} KB`, `${m.lines} ${t('lines')}`, `Three.js ${m.three}`, t(m.offline ? 'offline' : 'online')]
+    .map((x, i, all) => `<span class="nb">${x}${i < all.length - 1 ? ' ·' : ''}</span>`).join(' ');
+}
+function setPark(id, quiet) {
+  if (id === state.park && !quiet) return;
+  state.park = id;
+  const m = model(id);
+  $('#name').textContent = m.name;
+  $('#facts').innerHTML = facts(m);
+  $('#play').href = live(m, state.theme);
+  $('#source').href = `https://github.com/liwang2013/super-nintendo/blob/main/${m.id}.html`;
+  $$('#stops button').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
+  walk(id);
+  walk.i = MODELS.indexOf(m);
+  if (!quiet) { paint(); remember(); }
+}
+const step = d => setPark(MODELS[(MODELS.findIndex(m => m.id === state.park) + d + MODELS.length) % MODELS.length].id);
+
+function setTheme(th, quiet) {
+  if (th === state.theme && !quiet) return;
+  state.theme = th;
+  document.documentElement.dataset.theme = th;
+  $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--sky').trim();
+  $$('.themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === th));
+  $$('#stops button').forEach(b => $('img', b).src = thumb(b.dataset.id, th));
+  $('#play').href = live(model(state.park), th);
+  drawCompare();
+  if (!quiet) { paint(); remember(); }
+}
+$('#stops').onclick = e => { const b = e.target.closest('button'); if (b) setPark(b.dataset.id); };
+$$('.themes').forEach(el => el.onclick = e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); });
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,select') || scrollY > innerHeight * .6) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    step(e.key === 'ArrowRight' ? 1 : -1);
+    if (e.target.closest('#stops')) $(`#stops [data-id="${state.park}"]`).focus();
+  } else if (e.key === 'Enter' && (e.target === document.body || e.target.closest('[aria-current=true]'))) {
+    e.preventDefault();
+    $('#play').click();
+  }
+});
+let sx = null, sy = 0;
+$('#stage').addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
+$('#stage').addEventListener('touchend', e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+}, { passive: true });
+addEventListener('resize', () => { pipAt = stopX(state.park); pip.style.transform = `translateX(${pipAt}px)`; });
+
+/* compare */
+const cmp = $('#cmp');
+let cmpReady = false; // full-size images wait until the section is near
+function drawCompare() {
+  for (const [k, sel, side] of [['a', '#selA', '.l'], ['b', '#selB', '.r']]) {
+    const m = model(state[k]);
+    $(sel).value = m.id;
+    $('.tag' + side, cmp).textContent = m.name;
+    const img = $('img.' + k, cmp);
+    img.alt = `${m.name}, ${t(state.theme)}`;
+    if (cmpReady) img.src = shot(m.id, state.theme);
+  }
+}
+new IntersectionObserver((es, o) => {
+  if (es.some(e => e.isIntersecting)) { cmpReady = true; drawCompare(); o.disconnect(); }
+}, { rootMargin: '600px' }).observe(cmp);
+$('#selA').onchange = e => { state.a = e.target.value; drawCompare(); remember(); };
+$('#selB').onchange = e => { state.b = e.target.value; drawCompare(); remember(); };
+$('input', cmp).oninput = e => cmp.style.setProperty('--p', e.target.value + '%');
+
+/* copying */
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); } catch {
+    const ta = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  btn.textContent = t('copied');
+  setTimeout(() => btn.textContent = t(btn.dataset.i), 1600);
+}
+$('#share').onclick = e => { remember(); copy(`${location.href.split('#')[0]}#compare`, e.currentTarget); };
+$('#copy').onclick = async e => {
+  const btn = e.currentTarget;
+  try {
+    const r = await fetch('prompt.md');
+    if (!r.ok) throw 0;
+    copy(await r.text(), btn);
+  } catch { location.href = 'prompt.md'; } // opened from disk, where fetch is blocked
+};
+
+/* scorecard */
+let marks = new Set((store.get('marks') || '').split(',').filter(Boolean));
+function drawScore() {
+  $('.score thead').innerHTML = `<tr><th>${t('check')}</th>${MODELS.map(m => `<th scope="col">${m.name}</th>`).join('')}</tr>`;
+  $('.score tbody').innerHTML = CHECKS.map(c => `<tr><th scope="row"><b>${t(c)}</b><span>${t(c + 'd')}</span></th>${MODELS.map(m => {
+    const k = `${m.id}:${c}`;
+    return `<td><label><input type="checkbox" data-k="${k}" aria-label="${m.name}: ${t(c)}"${marks.has(k) ? ' checked' : ''}></label></td>`;
+  }).join('')}</tr>`).join('');
+  drawTotals();
+}
+function drawTotals() {
+  $('.score tfoot').innerHTML = `<tr><th scope="row">${t('total')}</th>${MODELS.map(m => `<td>${CHECKS.filter(c => marks.has(`${m.id}:${c}`)).length}</td>`).join('')}</tr>`;
+}
+$('.score').onchange = e => {
+  marks[e.target.checked ? 'add' : 'delete'](e.target.dataset.k);
+  store.set('marks', [...marks].join(','));
+  drawTotals();
+};
+$('#clear').onclick = () => { marks = new Set(); store.set('marks', ''); drawScore(); };
+
+/* language */
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+  $$('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  $$('[data-i-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.iLabel)));
+  $$('[data-facts]').forEach(el => el.innerHTML = facts(model(el.dataset.facts)));
+  $$('[data-alt]').forEach(el => { const [n, th] = el.dataset.alt.split('|'); $('img', el).alt = `${n}, ${t(th)}`; });
+  $('#facts').innerHTML = facts(model(state.park));
+  $('#lang').textContent = l === 'zh' ? 'English' : '中文';
+  drawCompare();
+  drawScore();
+}
+$('#lang').onclick = () => { setLang(lang === 'zh' ? 'en' : 'zh'); store.set('lang', lang); if (q.get('lang')) remember(); };
+
+setLang(lang);
+setTheme(state.theme, true);
+setPark(state.park, true);
+paint();
+if (location.hash) document.fonts?.ready.then(() => $(location.hash)?.scrollIntoView());
+</script>
+</body>
+</html>
