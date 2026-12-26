@@ -1,14 +1,14 @@
-<a href="https://liwang2013.github.io/super-nintendo/"><img src="screenshots/banner.webp" width="100%" alt="One prompt, six theme parks"></a>
+<a href="https://liwang2013.github.io/super-nintendo/"><img src="screenshots/banner.webp" width="100%" alt="One prompt, eight theme parks"></a>
 
-# One prompt, six theme parks
+# One prompt, eight theme parks
 
 **English** · [简体中文](README.zh-CN.md)
 
-A visual **LLM benchmark**. Six models got the same brief: build a playable 3D platform-game theme park with **Three.js**, in one HTML file, with every shape and texture made in code. Each result runs in your browser.
+A visual **LLM benchmark**. Eight models got the same brief: build a playable 3D platform-game theme park with **Three.js**, in one HTML file, with every shape and texture made in code. Each result runs in your browser.
 
 ### [▶ Pick a park in the live gallery](https://liwang2013.github.io/super-nintendo/)
 
-The gallery lets you switch all six parks between four themes, put any two side by side, and keep your own score.
+The gallery lets you switch all eight parks between four themes, put any two side by side, and keep your own score.
 
 ## Gallery
 
@@ -51,6 +51,18 @@ Click a screenshot to play that park.
       <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html">▶ Play</a> · <a href="muse-spark-1.3.html">Source</a>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/gpt-6.3-astra.webp" alt="GPT-6.3 Astra"></a><br>
+      <b>GPT-6.3 Astra</b> · OpenAI<br>
+      <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html">▶ Play</a> · <a href="gpt-6.3-astra.html">Source</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html"><img src="screenshots/grok-bot.webp" alt="Grok Bot"></a><br>
+      <b>Grok Bot</b> · xAI<br>
+      <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html">▶ Play</a> · <a href="grok-bot.html">Source</a>
+    </td>
+  </tr>
 </table>
 
 ## Four themes
@@ -65,6 +77,8 @@ The brief asked for four themes. These use each park's default camera with the e
 | **Gemini 4 Neon** | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-sunny.webp" width="190" alt="Gemini 4 Neon, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-lava.webp" width="190" alt="Gemini 4 Neon, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-jungle.webp" width="190" alt="Gemini 4 Neon, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-retro.webp" width="190" alt="Gemini 4 Neon, retro"></a> |
 | **Gemini Helium** | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-sunny.webp" width="190" alt="Gemini Helium, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-lava.webp" width="190" alt="Gemini Helium, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-jungle.webp" width="190" alt="Gemini Helium, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-retro.webp" width="190" alt="Gemini Helium, retro"></a> |
 | **Muse Spark 1.3** | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-sunny.webp" width="190" alt="Muse Spark 1.3, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-lava.webp" width="190" alt="Muse Spark 1.3, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-jungle.webp" width="190" alt="Muse Spark 1.3, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-retro.webp" width="190" alt="Muse Spark 1.3, retro"></a> |
+| **GPT-6.3 Astra** | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-sunny.webp" width="190" alt="GPT-6.3 Astra, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-lava.webp" width="190" alt="GPT-6.3 Astra, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-jungle.webp" width="190" alt="GPT-6.3 Astra, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-retro.webp" width="190" alt="GPT-6.3 Astra, retro"></a> |
+| **Grok Bot** | <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html"><img src="screenshots/thumbs/grok-bot-sunny.webp" width="190" alt="Grok Bot, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html"><img src="screenshots/thumbs/grok-bot-lava.webp" width="190" alt="Grok Bot, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html"><img src="screenshots/thumbs/grok-bot-jungle.webp" width="190" alt="Grok Bot, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html"><img src="screenshots/thumbs/grok-bot-retro.webp" width="190" alt="Grok Bot, retro"></a> |
 
 ## What to try
 
@@ -86,6 +100,8 @@ Most parks use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow key
 | [Gemini 4 Neon](gemini-4-neon.html) | 164.6 | 4,214 | r170 | No, loads Three.js from a CDN |
 | [Gemini Helium](gemini-helium.html) | 190.3 | 4,243 | r128 | No, loads Three.js from a CDN |
 | [Muse Spark 1.3](muse-spark-1.3.html) | 578.8 | 4,101 | r170 | Yes |
+| [GPT-6.3 Astra](gpt-6.3-astra.html) | 640.3 | 4,106 | r180 | Yes |
+| [Grok Bot](grok-bot.html) | 635.7 | 4,656 | r188 | Yes |
 
 Size and line count include any bundled library code, so they don't measure how much a model wrote. 1 KB = 1,000 bytes. Models are listed alphabetically by company, not ranked.
 

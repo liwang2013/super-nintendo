@@ -31,6 +31,8 @@ const models = {
   'gemini-4-neon': { set: pick('#ctrl-theme'), jungle: 'sunset' },
   'gemini-helium': { set: (page, v) => page.evaluate(s => document.querySelector(s).click(), `[data-theme="${v}"]`) },
   'muse-spark-1.3': { set: pick('#p-theme') },
+  'gpt-6.3-astra': { set: pick('#theme'), sunny: 'Sunny Kingdom', lava: 'Lava Fortress', jungle: 'Jungle Sunset', retro: 'Retro Pixel' },
+  'grok-bot': { set: (page, v) => page.evaluate(s => document.querySelector(s).click(), `.theme-btn[data-theme="${v}"]`), jungle: 'sunset' },
 };
 const themes = ['sunny', 'lava', 'jungle', 'retro'];
 
@@ -115,6 +117,7 @@ if (!only || only === 'banner') {
     'claude-opus-5.6': 'Claude Opus 5.6', 'claude-sonnet-5.6': 'Claude Sonnet 5.6',
     'deepseek-v4.1-flash-1017': 'DeepSeek V4.1 Flash', 'gemini-4-neon': 'Gemini 4 Neon',
     'gemini-helium': 'Gemini Helium', 'muse-spark-1.3': 'Muse Spark 1.3',
+    'gpt-6.3-astra': 'GPT-6.3 Astra', 'grok-bot': 'Grok Bot',
   };
   const ids = Object.keys(models);
   const tmp = await mkdtemp(join(tmpdir(), 'parks-'));
@@ -128,11 +131,11 @@ if (!only || only === 'banner') {
       h1{position:absolute;left:44px;top:34px;margin:0;font:400 78px/1.05 T;color:#fff;-webkit-text-stroke:12px #1c2340;paint-order:stroke fill}
       #n{position:absolute;left:44px;bottom:120px;padding:10px 22px;background:#fff9ea;border:4px solid #1c2340;border-radius:18px;box-shadow:0 7px 0 #1c2340;font-size:30px}
       #r{position:absolute;inset:auto 0 0;height:88px;background:#4bab35;border-top:4px solid #1c2340;display:flex;justify-content:center;align-items:center;gap:52px}
-      #r::before{content:"";position:absolute;left:calc(50% - 390px);width:780px;border-top:6px dotted #f6dfa4}
+      #r::before{content:"";position:absolute;left:calc(50% - 518px);width:1036px;border-top:6px dotted #f6dfa4}
       #r img{position:relative;width:88px;height:54px;object-fit:cover;border:4px solid #1c2340;border-radius:13px}
       #r img.on{border-color:#ffc928;box-shadow:0 0 0 4px #1c2340}
     </style>${ids.map(id => `<img class="f" src="${base}/screenshots/${id}-sunny.webp">`).join('')}
-    <h1>One prompt,<br>six theme parks</h1><div id="n"></div>
+    <h1>One prompt,<br>eight theme parks</h1><div id="n"></div>
     <div id="r">${ids.map(id => `<img src="${base}/screenshots/thumbs/${id}-sunny.webp">`).join('')}</div>`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const frame = (i, blend) => page.evaluate((i, blend, name) => {

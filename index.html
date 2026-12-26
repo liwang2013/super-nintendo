@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One prompt, six theme parks · Visual LLM benchmark</title>
-<meta name="description" content="Six models got the same brief: build a playable 3D platform-game theme park in one HTML file. Walk into each one and compare them side by side.">
+<title>One prompt, eight theme parks · Visual LLM benchmark</title>
+<meta name="description" content="Eight models got the same brief: build a playable 3D platform-game theme park in one HTML file. Walk into each one and compare them side by side.">
 <meta name="theme-color" content="#4db2f2">
 <meta property="og:type" content="website">
-<meta property="og:title" content="One prompt, six theme parks">
-<meta property="og:description" content="Six models built the same 3D platform-game park. Walk into each one and compare them side by side.">
+<meta property="og:title" content="One prompt, eight theme parks">
+<meta property="og:description" content="Eight models built the same 3D platform-game park. Walk into each one and compare them side by side.">
 <meta property="og:url" content="https://liwang2013.github.io/super-nintendo/">
 <meta property="og:image" content="https://liwang2013.github.io/super-nintendo/screenshots/social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -87,14 +87,14 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08;text-wrap:b
 .t-jungle{background:linear-gradient(#f29a52 58%,#23734a 58%)}
 .t-retro{background:conic-gradient(#0a8f0a 25%,#6b8cff 0 50%,#0a8f0a 0 75%,#6b8cff 0) 0 0/16px 16px}
 
-/* the path: six stops, one little traveller */
+/* the path: eight stops, one little traveller */
 #rail{position:relative;z-index:2;background:var(--ground);border-top:3px solid var(--edge);padding:18px 28px 16px;transition:background .4s}
 #rail::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:radial-gradient(circle at 12px -3px,var(--ground-2) 11px,transparent 11.5px) 0 0/24px 9px repeat-x}
-#stops{position:relative;display:grid;grid-template-columns:repeat(6,1fr);max-width:1180px;margin-inline:auto;list-style:none}
-#stops::before{content:"";position:absolute;left:8.333%;right:8.333%;top:31px;border-top:6px dotted var(--path)}
+#stops{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:1180px;margin-inline:auto;list-style:none}
+#stops::before{content:"";position:absolute;left:6.25%;right:6.25%;top:31px;border-top:6px dotted var(--path)}
 #stops li{display:grid;justify-items:center}
 #stops button{position:relative;border:0;background:none;color:var(--on-ground);font-size:14px;font-weight:600;line-height:1.25;display:grid;justify-items:center;gap:8px;max-width:100%}
-#stops img{width:98px;height:62px;object-fit:cover;border:3px solid var(--edge);border-radius:calc(var(--r)*.75);transition:transform .15s,border-color .15s}
+#stops img{width:98px;max-width:100%;height:62px;object-fit:cover;border:3px solid var(--edge);border-radius:calc(var(--r)*.75);transition:transform .15s,border-color .15s}
 #stops button:hover img{transform:translateY(-4px)}
 #stops [aria-current=true] img{border-color:var(--coin);box-shadow:0 0 0 3px var(--edge)}
 #pip{position:absolute;left:0;top:-43px;width:44px;height:48px;margin-left:-22px;z-index:3;pointer-events:none}
@@ -178,8 +178,8 @@ footer a{color:inherit}
   .themes button{flex:1;min-width:0;padding:5px 2px 3px}
   .themes i{height:24px;width:42px}
   #rail{padding:16px 8px 14px}
-  #stops img{width:50px;height:44px}
-  #stops::before{top:21px;border-top-width:5px}
+  #stops img{width:40px;height:40px}
+  #stops::before{top:19px;border-top-width:5px}
   #stops span{display:none}
   section.s{padding-top:68px}
   .w-head{display:none}
@@ -194,9 +194,9 @@ footer a{color:inherit}
   .score th,.score td{padding:9px 0}
   .score th:first-child{width:auto;padding-right:8px;font-size:14.5px}
   .score tbody th span{display:none}
-  .score thead th:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;white-space:nowrap;font-size:12.5px;height:138px;width:35px;padding:0 9px}
-  .score label{width:35px}
-  .score input{width:27px;height:27px}
+  .score thead th:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;white-space:nowrap;font-size:12.5px;height:138px;width:30px;padding:0 7px}
+  .score label{width:30px}
+  .score input{width:24px;height:24px}
   .prompt{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -210,7 +210,7 @@ footer a{color:inherit}
 <header id="stage">
   <div id="shots"></div>
   <div class="top">
-    <h1><span data-i="h1">One prompt, six theme parks</span></h1>
+    <h1><span data-i="h1">One prompt, eight theme parks</span></h1>
     <button class="btn" id="lang" type="button">中文</button>
     <a class="btn" href="https://github.com/liwang2013/super-nintendo">GitHub</a>
   </div>
@@ -218,7 +218,7 @@ footer a{color:inherit}
     <div class="card" aria-live="polite">
       <h2 id="name">Claude Opus 5.6</h2>
       <p class="facts" id="facts"></p>
-      <p class="hint" data-i="lede">Six models got the same brief: a playable 3D platform-game park in a single HTML file. Pick a stop and walk in.</p>
+      <p class="hint" data-i="lede">Eight models got the same brief: a playable 3D platform-game park in a single HTML file. Pick a stop and walk in.</p>
       <div class="row">
         <a class="btn go" id="play" href="claude-opus-5.6.html"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 0v16L14 8z"/></svg><span data-i="play">Play this park</span></a>
         <a id="source" href="https://github.com/liwang2013/super-nintendo/blob/main/claude-opus-5.6.html" data-i="source">Source</a>
@@ -311,6 +311,8 @@ const MODELS = [
   { id:'gemini-4-neon', name:'Gemini 4 Neon', by:'Google', kb:'164.6', lines:'4,214', three:'r170' },
   { id:'gemini-helium', name:'Gemini Helium', by:'Google', kb:'190.3', lines:'4,243', three:'r128' },
   { id:'muse-spark-1.3', name:'Muse Spark 1.3', by:'Meta', kb:'578.8', lines:'4,101', three:'r170', offline:true },
+  { id:'gpt-6.3-astra', name:'GPT-6.3 Astra', by:'OpenAI', kb:'640.3', lines:'4,106', three:'r180', offline:true },
+  { id:'grok-bot', name:'Grok Bot', by:'xAI', kb:'635.7', lines:'4,656', three:'r188', offline:true },
 ];
 const THEMES = ['sunny', 'lava', 'jungle', 'retro'];
 const CHECKS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
@@ -328,8 +330,8 @@ const EN = {
   c6:'You can tell where you are', c6d:'Castle, fortress, peak and jungle are easy to spot.',
 };
 const ZH = {
-  h1:'同一段提示词，六座主题乐园',
-  lede:'六个模型拿到同一份需求：用一个 HTML 文件，做一座能玩的 3D 平台跳跃乐园。选一站，走进去看看。',
+  h1:'同一段提示词，八座主题乐园',
+  lede:'八个模型拿到同一份需求：用一个 HTML 文件，做一座能玩的 3D 平台跳跃乐园。选一站，走进去看看。',
   play:'进入这座乐园', source:'源码',
   sunny:'阳光', lava:'熔岩', jungle:'丛林', retro:'复古',
   lines:'行', offline:'可离线运行', online:'需要联网',
