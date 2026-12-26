@@ -26,13 +26,13 @@ const size = { width: 1600, height: 1000 };
 const pick = sel => (page, value) => page.select(sel, value);
 const models = {
   'claude-opus-5.6': { hash: true, jungle: 'sunset' }, // reads #theme=… from the URL
+  'gpt-6.3-astra': { set: pick('#theme'), sunny: 'Sunny Kingdom', lava: 'Lava Fortress', jungle: 'Jungle Sunset', retro: 'Retro Pixel' },
   'claude-sonnet-5.6': { set: pick('#theme'), retro: 'pixel' },
-  'deepseek-v4.1-flash-1017': { set: pick('#theme') },
   'gemini-4-neon': { set: pick('#ctrl-theme'), jungle: 'sunset' },
   'gemini-helium': { set: (page, v) => page.evaluate(s => document.querySelector(s).click(), `[data-theme="${v}"]`) },
   'muse-spark-1.3': { set: pick('#p-theme') },
-  'gpt-6.3-astra': { set: pick('#theme'), sunny: 'Sunny Kingdom', lava: 'Lava Fortress', jungle: 'Jungle Sunset', retro: 'Retro Pixel' },
   'grok-bot': { set: (page, v) => page.evaluate(s => document.querySelector(s).click(), `.theme-btn[data-theme="${v}"]`), jungle: 'sunset' },
+  'deepseek-v4.1-flash-1017': { set: pick('#theme') },
 };
 const themes = ['sunny', 'lava', 'jungle', 'retro'];
 
@@ -114,10 +114,14 @@ await Promise.all([1, 2, 3].map(async () => { while (queue.length) await shoot(q
 // The README banner (animated) and the social card share one layout.
 if (!only || only === 'banner') {
   const names = {
-    'claude-opus-5.6': 'Claude Opus 5.6', 'claude-sonnet-5.6': 'Claude Sonnet 5.6',
-    'deepseek-v4.1-flash-1017': 'DeepSeek V4.1 Flash', 'gemini-4-neon': 'Gemini 4 Neon',
-    'gemini-helium': 'Gemini Helium', 'muse-spark-1.3': 'Muse Spark 1.3',
-    'gpt-6.3-astra': 'GPT-6.3 Astra', 'grok-bot': 'Grok Bot',
+    'claude-opus-5.6': 'Claude Opus 5.6',
+    'gpt-6.3-astra': 'GPT-6.3 Astra',
+    'claude-sonnet-5.6': 'Claude Sonnet 5.6',
+    'gemini-4-neon': 'Gemini 4 Neon',
+    'gemini-helium': 'Gemini Helium',
+    'muse-spark-1.3': 'Muse Spark 1.3',
+    'grok-bot': 'Grok Bot',
+    'deepseek-v4.1-flash-1017': 'DeepSeek V4.1 Flash',
   };
   const ids = Object.keys(models);
   const tmp = await mkdtemp(join(tmpdir(), 'parks-'));

@@ -297,7 +297,7 @@ footer a{color:inherit}
 
 <footer>
   <div class="wrap">
-    <p data-i="f1">Parks are listed alphabetically by company, not ranked. File size and line count include any bundled library code, so they don't measure how much a model wrote. 1 KB = 1,000 bytes.</p>
+    <p data-i="f1">File size and line count include any bundled library code, so they don't measure how much a model wrote. 1 KB = 1,000 bytes.</p>
     <p data-i="f2">An unofficial, non-commercial fan concept and model comparison. Not affiliated with or endorsed by Nintendo, Universal or any model provider.</p>
     <p><span data-i="f3">Display font:</span> <a href="assets/titan-one-OFL.txt">Titan One, SIL Open Font License</a></p>
   </div>
@@ -306,13 +306,13 @@ footer a{color:inherit}
 <script>
 const MODELS = [
   { id:'claude-opus-5.6', name:'Claude Opus 5.6', by:'Anthropic', kb:'861.7', lines:'4,851', three:'r188', offline:true, hash:{ lava:'#theme=lava', jungle:'#theme=sunset', retro:'#theme=retro' } },
+  { id:'gpt-6.3-astra', name:'GPT-6.3 Astra', by:'OpenAI', kb:'640.3', lines:'4,106', three:'r180', offline:true },
   { id:'claude-sonnet-5.6', name:'Claude Sonnet 5.6', by:'Anthropic', kb:'25.0', lines:'224', three:'r128' },
-  { id:'deepseek-v4.1-flash-1017', name:'DeepSeek V4.1 Flash', by:'DeepSeek', kb:'58.0', lines:'1,707', three:'r160' },
   { id:'gemini-4-neon', name:'Gemini 4 Neon', by:'Google', kb:'164.6', lines:'4,214', three:'r170' },
   { id:'gemini-helium', name:'Gemini Helium', by:'Google', kb:'190.3', lines:'4,243', three:'r128' },
   { id:'muse-spark-1.3', name:'Muse Spark 1.3', by:'Meta', kb:'578.8', lines:'4,101', three:'r170', offline:true },
-  { id:'gpt-6.3-astra', name:'GPT-6.3 Astra', by:'OpenAI', kb:'640.3', lines:'4,106', three:'r180', offline:true },
   { id:'grok-bot', name:'Grok Bot', by:'xAI', kb:'635.7', lines:'4,656', three:'r188', offline:true },
+  { id:'deepseek-v4.1-flash-1017', name:'DeepSeek V4.1 Flash', by:'DeepSeek', kb:'58.0', lines:'1,707', three:'r160' },
 ];
 const THEMES = ['sunny', 'lava', 'jungle', 'retro'];
 const CHECKS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
@@ -355,7 +355,7 @@ const ZH = {
   p4t:'真正能玩。', p4:'奔跑、跳跃、顶方块得金币，集齐三把钥匙打开堡垒。',
   p5t:'可以复现。', p5:'相同种子生成相同乐园，而且每座都能通关。',
   p6t:'自行测试。', p6:'模型要自己试玩、修复问题，目标 45+ FPS。',
-  f1:'乐园按公司名称的字母顺序排列，不代表排名。文件大小和行数包含内嵌的库代码，不能衡量模型实际写了多少。1 KB = 1,000 字节。',
+  f1:'文件大小和行数包含内嵌的库代码，不能衡量模型实际写了多少。1 KB = 1,000 字节。',
   f2:'非官方、非商业的同人概念与模型对比项目，与 Nintendo、Universal 及各模型厂商均无关联，也未获其认可。',
   f3:'标题字体：',
 };
