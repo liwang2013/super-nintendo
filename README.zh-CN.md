@@ -1,14 +1,14 @@
-<a href="https://liwang2013.github.io/super-nintendo/?lang=zh"><img src="screenshots/banner.webp" width="100%" alt="同一段提示词，八座主题乐园"></a>
+<a href="https://liwang2013.github.io/super-nintendo/?lang=zh"><img src="screenshots/banner.webp" width="100%" alt="同一段提示词，九座主题乐园"></a>
 
-# 同一段提示词，八座主题乐园
+# 同一段提示词，九座主题乐园
 
 [English](README.md) · **简体中文**
 
-一个可视化的**大模型评测**。八个模型拿到同一份需求：用 **Three.js** 做一座能玩的 3D 平台跳跃乐园，只用一个 HTML 文件，所有形状和贴图都由代码生成。每个作品都能直接在浏览器里运行。
+一个可视化的**大模型评测**。九个模型拿到同一份需求：用 **Three.js** 做一座能玩的 3D 平台跳跃乐园，只用一个 HTML 文件，所有形状和贴图都由代码生成。每个作品都能直接在浏览器里运行。
 
 ### [▶ 打开在线 gallery，选一座乐园](https://liwang2013.github.io/super-nintendo/?lang=zh)
 
-在 gallery 里可以让八座乐园一起切换四种主题、任选两座左右对比，还能自己打分。
+在 gallery 里可以让九座乐园一起切换四种主题、任选两座左右对比，还能自己打分。
 
 ## 作品
 
@@ -34,29 +34,36 @@
       <a href="https://liwang2013.github.io/super-nintendo/claude-sonnet-5.6.html">▶ 试玩</a> · <a href="claude-sonnet-5.6.html">源码</a>
     </td>
     <td width="50%" valign="top">
+      <a href="https://liwang2013.github.io/super-nintendo/gpt-6.2-sol.html"><img src="screenshots/gpt-6.2-sol.webp" alt="GPT-6.2 Sol"></a><br>
+      <b>GPT-6.2 Sol</b> · OpenAI<br>
+      <a href="https://liwang2013.github.io/super-nintendo/gpt-6.2-sol.html">▶ 试玩</a> · <a href="gpt-6.2-sol.html">源码</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/gemini-4-neon.webp" alt="Gemini 4 Neon"></a><br>
       <b>Gemini 4 Neon</b> · Google<br>
       <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html">▶ 试玩</a> · <a href="gemini-4-neon.html">源码</a>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/gemini-helium.webp" alt="Gemini Helium"></a><br>
       <b>Gemini Helium</b> · Google<br>
       <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html">▶ 试玩</a> · <a href="gemini-helium.html">源码</a>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/muse-spark-1.3.webp" alt="Muse Spark 1.3"></a><br>
       <b>Muse Spark 1.3</b> · Meta<br>
       <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html">▶ 试玩</a> · <a href="muse-spark-1.3.html">源码</a>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html"><img src="screenshots/grok-bot.webp" alt="Grok Bot"></a><br>
       <b>Grok Bot</b> · xAI<br>
       <a href="https://liwang2013.github.io/super-nintendo/grok-bot.html">▶ 试玩</a> · <a href="grok-bot.html">源码</a>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://liwang2013.github.io/super-nintendo/deepseek-v4.1-flash-1017.html"><img src="screenshots/deepseek-v4.1-flash-1017.webp" alt="DeepSeek V4.1 Flash 1017"></a><br>
       <b>DeepSeek V4.1 Flash 1017</b> · DeepSeek<br>
@@ -74,6 +81,7 @@
 | **Claude Opus 5.6** | <a href="https://liwang2013.github.io/super-nintendo/claude-opus-5.6.html"><img src="screenshots/thumbs/claude-opus-5.6-sunny.webp" width="190" alt="Claude Opus 5.6, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/claude-opus-5.6.html#theme=lava"><img src="screenshots/thumbs/claude-opus-5.6-lava.webp" width="190" alt="Claude Opus 5.6, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/claude-opus-5.6.html#theme=sunset"><img src="screenshots/thumbs/claude-opus-5.6-jungle.webp" width="190" alt="Claude Opus 5.6, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/claude-opus-5.6.html#theme=retro"><img src="screenshots/thumbs/claude-opus-5.6-retro.webp" width="190" alt="Claude Opus 5.6, retro"></a> |
 | **GPT-6.3 Astra** | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-sunny.webp" width="190" alt="GPT-6.3 Astra, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-lava.webp" width="190" alt="GPT-6.3 Astra, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-jungle.webp" width="190" alt="GPT-6.3 Astra, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.3-astra.html"><img src="screenshots/thumbs/gpt-6.3-astra-retro.webp" width="190" alt="GPT-6.3 Astra, retro"></a> |
 | **Claude Sonnet 5.6** | <a href="https://liwang2013.github.io/super-nintendo/claude-sonnet-5.6.html"><img src="screenshots/thumbs/claude-sonnet-5.6-sunny.webp" width="190" alt="Claude Sonnet 5.6, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/claude-sonnet-5.6.html"><img src="screenshots/thumbs/claude-sonnet-5.6-lava.webp" width="190" alt="Claude Sonnet 5.6, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/claude-sonnet-5.6.html"><img src="screenshots/thumbs/claude-sonnet-5.6-jungle.webp" width="190" alt="Claude Sonnet 5.6, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/claude-sonnet-5.6.html"><img src="screenshots/thumbs/claude-sonnet-5.6-retro.webp" width="190" alt="Claude Sonnet 5.6, retro"></a> |
+| **GPT-6.2 Sol** | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.2-sol.html"><img src="screenshots/thumbs/gpt-6.2-sol-sunny.webp" width="190" alt="GPT-6.2 Sol, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.2-sol.html"><img src="screenshots/thumbs/gpt-6.2-sol-lava.webp" width="190" alt="GPT-6.2 Sol, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.2-sol.html"><img src="screenshots/thumbs/gpt-6.2-sol-jungle.webp" width="190" alt="GPT-6.2 Sol, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gpt-6.2-sol.html"><img src="screenshots/thumbs/gpt-6.2-sol-retro.webp" width="190" alt="GPT-6.2 Sol, retro"></a> |
 | **Gemini 4 Neon** | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-sunny.webp" width="190" alt="Gemini 4 Neon, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-lava.webp" width="190" alt="Gemini 4 Neon, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-jungle.webp" width="190" alt="Gemini 4 Neon, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-4-neon.html"><img src="screenshots/thumbs/gemini-4-neon-retro.webp" width="190" alt="Gemini 4 Neon, retro"></a> |
 | **Gemini Helium** | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-sunny.webp" width="190" alt="Gemini Helium, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-lava.webp" width="190" alt="Gemini Helium, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-jungle.webp" width="190" alt="Gemini Helium, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/gemini-helium.html"><img src="screenshots/thumbs/gemini-helium-retro.webp" width="190" alt="Gemini Helium, retro"></a> |
 | **Muse Spark 1.3** | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-sunny.webp" width="190" alt="Muse Spark 1.3, sunny"></a> | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-lava.webp" width="190" alt="Muse Spark 1.3, lava"></a> | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-jungle.webp" width="190" alt="Muse Spark 1.3, jungle"></a> | <a href="https://liwang2013.github.io/super-nintendo/muse-spark-1.3.html"><img src="screenshots/thumbs/muse-spark-1.3-retro.webp" width="190" alt="Muse Spark 1.3, retro"></a> |
@@ -97,6 +105,7 @@
 | [Claude Opus 5.6](claude-opus-5.6.html) | 861.7 | 4,851 | r188 | 是 |
 | [GPT-6.3 Astra](gpt-6.3-astra.html) | 640.3 | 4,106 | r180 | 是 |
 | [Claude Sonnet 5.6](claude-sonnet-5.6.html) | 25.0 | 224 | r128 | 否，从 CDN 加载 Three.js |
+| [GPT-6.2 Sol](gpt-6.2-sol.html) | 627.8 | 3,912 | r160 | 是 |
 | [Gemini 4 Neon](gemini-4-neon.html) | 164.6 | 4,214 | r170 | 否，从 CDN 加载 Three.js |
 | [Gemini Helium](gemini-helium.html) | 190.3 | 4,243 | r128 | 否，从 CDN 加载 Three.js |
 | [Muse Spark 1.3](muse-spark-1.3.html) | 578.8 | 4,101 | r170 | 是 |
